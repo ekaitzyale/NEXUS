@@ -225,7 +225,8 @@ public sealed partial class IrisGameForm
         cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         cards.Controls.Add(FighterCard("CADETE", Encounter.Hp, 100, CombatTurn.PlayerDamage, false), 0, 0);
-        cards.Controls.Add(FighterCard(EnemyName, Encounter.EnemyHp, Encounter.EnemyMaxHp, Encounter.EnemyDamage, true), 1, 0);
+        cards.Controls.Add(FighterCard(EnemyName, Encounter.EnemyHp, Encounter.EnemyMaxHp, Encounter.EnemyDamage,
+            robot: true, guardian: combatEnemy?.Id == "guardian-01"), 1, 0);
         var controls = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(8) };
         var moves = Caption($"PA DISPONIBLES {Encounter.RemainingPa}  ·  MÁXIMO {CombatTurn.MaxPa} POR TURNO  ·  BOTIQUINES {Encounter.Kits}\n"
             + string.Join("   /   ", Encounter.Actions.Select(ActionText)), 11, Cyan);

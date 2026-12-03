@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using System.Text.Json;
+
 namespace WindowsForms;
 
 public sealed partial class IrisGameForm : Form
@@ -15,6 +18,7 @@ public sealed partial class IrisGameForm : Form
     private readonly Panel root = new() { Dock = DockStyle.Fill };
     private readonly System.Windows.Forms.Timer loading = new() { Interval = 25 };
     private GameSession? session;
+    private string? savedSession;
     private CombatTurn? combat;
     private RoomEnemy? combatEnemy;
     private Panel? board;
@@ -53,7 +57,7 @@ public sealed partial class IrisGameForm : Form
         {
             audio.QueueVoice(catalog.Line(-1, 0, "primer_inicio_tras_carga_100").Id);
             MainMenu();
-        });
+        }, minimumDuration: TimeSpan.FromSeconds(5));
     }
 
     protected override bool ProcessCmdKey(ref Message message, Keys key)
@@ -149,7 +153,7 @@ public sealed partial class IrisGameForm : Form
         return bar;
     }
 
-    private void Loading(string title, string subtitle, Action next)
+    private void Loading(string title, string subtitle, Action next, TimeSpan minimumDuration = default)
     {
         var page = Page(title, subtitle);
         var progress = new ProgressBar { Dock = DockStyle.Bottom, Height = 22 };
@@ -158,14 +162,30 @@ public sealed partial class IrisGameForm : Form
         page.Controls.Add(percent);
         page.Controls.Add(progress);
         progress.SendToBack();
+        var elapsed = new Stopwatch();
         loading.Tick += Tick;
-        loading.Start();
+        if (minimumDuration > TimeSpan.Zero) Shown += Start;
+        else loading.Start();
+
+        void Start(object? sender, EventArgs args)
+        {
+            Shown -= Start;
+            elapsed.Start();
+            loading.Start();
+        }
 
         void Tick(object? sender, EventArgs args)
         {
+            var elapsedTime = elapsed.Elapsed;
+            if (elapsedTime < minimumDuration)
+            {
+                progress.Value = (int)(100 * elapsedTime.TotalMilliseconds / minimumDuration.TotalMilliseconds);
+                percent.Text = $"{progress.Value} %";
+                return;
+            }
             if (progress.Value < 100)
             {
-                progress.Value += 5;
+                progress.Value = minimumDuration > TimeSpan.Zero ? 100 : progress.Value + 5;
                 percent.Text = $"{progress.Value} %";
                 return;
             }
@@ -178,6 +198,7 @@ public sealed partial class IrisGameForm : Form
     private void MainMenu()
     {
         session = null;
+        savedSession = null;
         combat = null;
         combatEnemy = null;
         var page = Page("N E X U S", "PROTOCOLO IRIS   /   2187");
@@ -216,7 +237,7 @@ public sealed partial class IrisGameForm : Form
     private async Task CreateGame(string name)
     {
         var newGame = new GameSession { Id = Guid.NewGuid(), Name = name };
-        if (!await Database(() => saves.SaveAsync(newGame, create: true))) return;
+        if (!await SaveSession(newGame, create: true)) return;
         session = newGame;
         completionSaved = false;
         PhaseSelect();
@@ -278,6 +299,7 @@ public sealed partial class IrisGameForm : Form
         GameSession? loaded = null;
         if (!await Database(async () => loaded = await saves.LoadAsync(id))) return;
         session = loaded;
+        savedSession = JsonSerializer.Serialize(Session);
         completionSaved = Session.PhaseComplete;
         if (Session.MissionComplete) MissionCompleteScreen();
         else if (Session.PhaseComplete) PhaseCompleteScreen();
@@ -407,7 +429,8 @@ public sealed partial class IrisGameForm : Form
         column.Controls.Add(Button(labels[2], () => Settings(Pause), 354));
         column.Controls.Add(Button(labels[4], () =>
         {
-            if (Confirm("¿SALIR AL MENÚ?", "Se perderá el progreso no guardado.", labels[4])) MainMenu();
+            if (savedSession == JsonSerializer.Serialize(Session)
+                || Confirm("¿SALIR AL MENÚ?", "Se perderá el progreso no guardado.", labels[4])) MainMenu();
         }, 354));
         frame.Controls.Add(column);
         composition.Controls.Add(frame, 1, 1);
@@ -417,7 +440,16 @@ public sealed partial class IrisGameForm : Form
 
     private async Task SaveFromPause(Label status)
     {
-        if (await Database(() => saves.SaveAsync(Session))) status.Text = "PARTIDA GUARDADA";
+        status.Text = "";
+        if (await SaveSession(Session)) status.Text = "PARTIDA GUARDADA";
+    }
+
+    private async Task<bool> SaveSession(GameSession game, bool create = false)
+    {
+        var snapshot = JsonSerializer.Serialize(game);
+        if (!await Database(() => saves.SaveAsync(game, create))) return false;
+        savedSession = snapshot;
+        return true;
     }
 
     private void PhaseCompleteScreen()
@@ -439,7 +471,7 @@ public sealed partial class IrisGameForm : Form
 
     private async Task SaveCompletion(Action next)
     {
-        if (!await Database(() => saves.SaveAsync(Session))) return;
+        if (!await SaveSession(Session)) return;
         completionSaved = true;
         next();
     }

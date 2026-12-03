@@ -194,12 +194,24 @@ internal static class Program
         var random = new FixedRoll(51);
         using var form = new IrisGameForm(random);
         Exception? failure = null;
-        form.Shown += (_, _) => form.BeginInvoke(() =>
+        var startup = new Stopwatch();
+        form.Shown += (_, _) =>
         {
-            try { PlayCampaign(form, new SaveRepository(connection), random); }
-            catch (Exception error) { failure = error; }
-            finally { Application.ExitThread(); }
-        });
+            startup.Start();
+            form.BeginInvoke(() =>
+            {
+                try
+                {
+                    var progress = ControlsOf<ProgressBar>(form).Single();
+                    WaitFor(() => progress.Value > 0, "La carga inicial actualiza la interfaz");
+                    WaitFor(() => FindButton(form, "NUEVA PARTIDA") != null, "Menú principal");
+                    Require(startup.Elapsed >= TimeSpan.FromSeconds(5), "Carga inicial de al menos cinco segundos");
+                    PlayCampaign(form, new SaveRepository(connection), random);
+                }
+                catch (Exception error) { failure = error; }
+                finally { Application.ExitThread(); }
+            });
+        };
         Application.Run(form);
         if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(failure);
     }
@@ -237,9 +249,18 @@ internal static class Program
             Click(form, "PAUSA");
             Require(IsExposed(FindButton(form, "GUARDAR PARTIDA")!), "Guardado visible en pausa");
             Capture(form, "pausa");
+            var saved = Task.Run(repository.ListAsync).GetAwaiter().GetResult().Single(save => save.Name == name);
+            var original = Task.Run(() => repository.LoadAsync(saved.Id)).GetAwaiter().GetResult();
+            Task.Run(() => repository.DeleteAsync(saved.Id)).GetAwaiter().GetResult();
+            WithModal(form, "PARTIDA NO DISPONIBLE", dialog => Click(dialog, "CERRAR"),
+                () => Click(form, "GUARDAR PARTIDA"));
+            Require(!HasText(form, "PARTIDA GUARDADA"), "Un guardado fallido no se presenta como exitoso");
+            WithModal(form, "¿SALIR AL MENÚ?", dialog => Click(dialog, "CANCELAR"), () => Click(form, "SALIR AL MENÚ"));
+            Require(FindButton(form, "GUARDAR PARTIDA") != null, "Cancelar conserva la pausa y el progreso");
+            Task.Run(() => repository.SaveAsync(original, create: true)).GetAwaiter().GetResult();
             Click(form, "GUARDAR PARTIDA");
             WaitFor(() => HasText(form, "PARTIDA GUARDADA"), "Guardado manual");
-            WithModal(form, "¿SALIR AL MENÚ?", dialog => Click(dialog, "SALIR AL MENÚ"), () => Click(form, "SALIR AL MENÚ"));
+            ExitWithoutWarning(form);
             Click(form, "CONTINUAR");
             WaitFor(() => ControlsOf<ListBox>(form).Any(), "Listado de partidas");
             var list = ControlsOf<ListBox>(form).Single();
@@ -392,7 +413,7 @@ internal static class Program
             Require(phaseRetry.ActiveEnemies().Count() == 2 && phaseRetry.Hp == 30
                 && phaseRetry.Kits == 2 && phaseRetry.Charges == 5 && phaseRetry.ChipCollected,
                 "Reintento de Protocolo IRIS conserva recursos de entrada y chip");
-            WithModal(form, "¿SALIR AL MENÚ?", dialog => Click(dialog, "SALIR AL MENÚ"), () => Click(form, "SALIR AL MENÚ"));
+            ExitWithoutWarning(form);
             Click(form, "CONTINUAR");
             WaitFor(() => ControlsOf<ListBox>(form).Any(), "Lista de partidas de Fase 2");
             var phaseSaves = ControlsOf<ListBox>(form).Single();
@@ -516,6 +537,7 @@ internal static class Program
             Key(form, Keys.E);
 
             Require(HasText(form, "Cámara del GUARDIÁN-01"), "Sala 17");
+            Capture(form, "guardian-mapa");
             ReadTerminal("DIRECTIVA GUARDIÁN-01");
             Key(form, Keys.Down);
             Key(form, Keys.Right);
@@ -529,6 +551,7 @@ internal static class Program
             Key(form, Keys.E);
             Click(form, "ENFRENTAR");
             Require(HasText(form, "GUARDIÁN-01") && HasText(form, "125/125 HP") && HasText(form, "DAÑO 20"), "Atributos oficiales del guardián");
+            Capture(form, "guardian-combate");
             for (int action = 0; action < 3; action++) Click(form, "DEFENDER");
             Click(form, "FINALIZAR TURNO");
             Require(HasText(form, "Bloqueos: Cadete 3"), "Defensa contra ataques del guardián");
@@ -582,7 +605,7 @@ internal static class Program
                 Click(form, "PAUSA");
                 Click(form, "GUARDAR PARTIDA");
                 WaitFor(() => HasText(form, "PARTIDA GUARDADA"), "Guardado manual de Última Transmisión");
-                WithModal(form, "¿SALIR AL MENÚ?", dialog => Click(dialog, "SALIR AL MENÚ"), () => Click(form, "SALIR AL MENÚ"));
+                ExitWithoutWarning(form);
                 LoadSavedGame(title);
             }
 
@@ -697,6 +720,22 @@ internal static class Program
         var handler = form.GetType().GetMethod("ProcessCmdKey", BindingFlags.Instance | BindingFlags.NonPublic)!;
         for (int i = 0; i < count; i++) handler.Invoke(form, [default(Message), key]);
         Application.DoEvents();
+    }
+
+    private static void ExitWithoutWarning(Form form)
+    {
+        bool warned = false;
+        using var timer = new System.Windows.Forms.Timer { Interval = 30 };
+        timer.Tick += (_, _) =>
+        {
+            var dialog = Application.OpenForms.Cast<Form>().FirstOrDefault(open => open.Text == "¿SALIR AL MENÚ?");
+            if (dialog is null) return;
+            warned = true;
+            Click(dialog, "CANCELAR");
+        };
+        timer.Start();
+        Click(form, "SALIR AL MENÚ");
+        Require(!warned && FindButton(form, "NUEVA PARTIDA") != null, "Salida directa sin aviso tras guardar");
     }
 
     private static void WithModal(Form owner, string title, Action<Form> handle, Action open) =>

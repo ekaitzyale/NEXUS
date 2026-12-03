@@ -20,7 +20,7 @@ public sealed partial class IrisGameForm
         return art;
     }
 
-    private static Control FighterCard(string name, int hp, int maximum, int damage, bool robot)
+    private static Control FighterCard(string name, int hp, int maximum, int damage, bool robot, bool guardian = false)
     {
         var panel = new ArtPanel { Dock = DockStyle.Fill, BackColor = Surface, Margin = new Padding(5) };
         var color = robot ? Red : Cyan;
@@ -34,7 +34,12 @@ public sealed partial class IrisGameForm
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float x = panel.Width / 2f;
             float y = (panel.Height - stats.Height) / 2f;
-            if (robot) DrawRobot(g, x, y, 85);
+            if (guardian)
+            {
+                float size = Math.Min(150, Math.Min(panel.Width - 8, panel.Height - stats.Height - 8));
+                if (size > 0) DrawGuardian(g, x, y, size);
+            }
+            else if (robot) DrawRobot(g, x, y, 85);
             else DrawCadet(g, x, y, 85);
             using var border = new Pen(color);
             g.DrawRectangle(border, 0, 0, panel.Width - 1, panel.Height - 1);
@@ -119,7 +124,8 @@ public sealed partial class IrisGameForm
         foreach (var enemy in Session.ActiveEnemies())
         {
             var robot = Center(enemy.Position);
-            DrawRobot(g, robot.X, robot.Y, tile);
+            if (enemy.Id == "guardian-01") DrawGuardian(g, robot.X, robot.Y, tile);
+            else DrawRobot(g, robot.X, robot.Y, tile);
         }
         if (Session.HasCircuit)
             Symbol(Session.CircuitPosition, "⌁", Session.CircuitRestored ? Color.SpringGreen : Cyan);
@@ -188,6 +194,53 @@ public sealed partial class IrisGameForm
         }
         g.FillEllipse(shell, x - size * 0.23f, y - size * 0.26f, size * 0.46f, size * 0.52f);
         g.FillEllipse(core, x - size * 0.105f, y - size * 0.105f, size * 0.21f, size * 0.21f);
+    }
+
+    private static void DrawGuardian(Graphics g, float x, float y, float size)
+    {
+        var state = g.Save();
+        g.TranslateTransform(x, y);
+        g.ScaleTransform(size, size);
+        using var armor = new SolidBrush(Color.FromArgb(79, 106, 128));
+        using var dark = new SolidBrush(Color.FromArgb(23, 35, 49));
+        using var recess = new SolidBrush(Color.FromArgb(10, 19, 29));
+        using var edge = new Pen(Color.FromArgb(125, 156, 178), .013f);
+        using var glow = new SolidBrush(Color.FromArgb(95, 228, 32, 48));
+        using var red = new SolidBrush(Color.FromArgb(255, 53, 69));
+        using var highlight = new SolidBrush(Color.FromArgb(255, 194, 173));
+
+        g.FillEllipse(recess, -.44f, .27f, .88f, .18f);
+        foreach (int side in new[] { -1, 1 })
+        {
+            Plate(dark, side, [new(.10f, .12f), new(.28f, .12f), new(.33f, .33f),
+                new(.29f, .43f), new(.10f, .43f), new(.08f, .33f)]);
+            Plate(armor, side, [new(.30f, -.14f), new(.42f, -.14f), new(.48f, -.06f),
+                new(.46f, .24f), new(.39f, .30f), new(.28f, .24f)]);
+            Plate(armor, side, [new(.20f, -.32f), new(.37f, -.32f), new(.48f, -.23f),
+                new(.45f, -.13f), new(.25f, -.10f), new(.19f, -.18f)]);
+            for (int i = 0; i < 3; i++)
+                g.DrawLine(edge, side * .35f, .02f + i * .045f, side * .43f, .02f + i * .045f);
+        }
+
+        Plate(dark, 1, [new(-.28f, -.19f), new(.28f, -.19f), new(.34f, -.05f),
+            new(.24f, .22f), new(.13f, .31f), new(-.13f, .31f), new(-.24f, .22f), new(-.34f, -.05f)]);
+        Plate(armor, 1, [new(-.15f, -.41f), new(.15f, -.41f), new(.22f, -.33f),
+            new(.17f, -.21f), new(-.17f, -.21f), new(-.22f, -.33f)]);
+        g.FillRectangle(recess, -.16f, -.34f, .32f, .065f);
+        g.FillRectangle(red, -.13f, -.32f, .26f, .025f);
+        g.FillEllipse(glow, -.19f, -.13f, .38f, .38f);
+        g.FillEllipse(recess, -.144f, -.084f, .288f, .288f);
+        g.DrawEllipse(edge, -.144f, -.084f, .288f, .288f);
+        g.FillEllipse(red, -.104f, -.044f, .208f, .208f);
+        g.FillEllipse(highlight, -.049f, .011f, .098f, .098f);
+        g.Restore(state);
+
+        void Plate(Brush brush, int side, PointF[] vertices)
+        {
+            for (int i = 0; i < vertices.Length; i++) vertices[i].X *= side;
+            g.FillPolygon(brush, vertices);
+            g.DrawPolygon(edge, vertices);
+        }
     }
 
     private static void PaintShip(object? sender, PaintEventArgs e)
