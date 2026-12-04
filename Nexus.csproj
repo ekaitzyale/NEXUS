@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="WindowsForms/**/*.cs;tests/**/*.cs" />
+    <Compile Remove="WindowsForms/**/*.cs;tests/**/*.cs;artifacts/**/*.cs" />
   </ItemGroup>
 
 </Project>

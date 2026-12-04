@@ -1,12 +1,20 @@
 using System.Reflection;
 using System.Diagnostics;
+using Microsoft.Data.SqlClient;
 using WindowsForms;
 
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static int Main()
     {
+        string? connection = Environment.GetEnvironmentVariable("NEXUS_TEST_SQL_CONNECTION");
+        if (!string.IsNullOrWhiteSpace(connection) && !IsIsolatedTestConnection(connection))
+        {
+            Console.Error.WriteLine("Conexión rechazada antes de abrir SQL Server. Indica un catálogo exclusivo NexusIrisTest_<identificador>, sin adjuntar archivos.");
+            return 2;
+        }
+
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
@@ -17,6 +25,7 @@ internal static class Program
         CheckPaLimit();
         CheckRoomDistribution();
         CheckNarrative();
+        CheckTestConnectionGuard();
         for (int i = 0; i < 20; i++)
         {
             using var puzzle = new CircuitPuzzle();
@@ -24,7 +33,6 @@ internal static class Program
         }
 
         Console.WriteLine("OK: combate, límite de 10 PA, distribución de salas, narrativa y 20 circuitos generados.");
-        string? connection = Environment.GetEnvironmentVariable("NEXUS_TEST_SQL_CONNECTION");
         if (!string.IsNullOrWhiteSpace(connection))
         {
             Task.Run(() => CheckSave(connection)).GetAwaiter().GetResult();
@@ -33,6 +41,39 @@ internal static class Program
             Console.WriteLine("OK: recorrido WinForms 01–18, generadores, GUARDIÁN-01, inventario, guardado y final.");
         }
         else Console.WriteLine("Pruebas SQL y WinForms omitidas. Configura NEXUS_TEST_SQL_CONNECTION.");
+        return 0;
+    }
+
+    private static bool IsIsolatedTestConnection(string connection)
+    {
+        const string prefix = "NexusIrisTest_";
+        try
+        {
+            var settings = new SqlConnectionStringBuilder(connection);
+            var database = settings.InitialCatalog;
+            return !string.IsNullOrWhiteSpace(settings.DataSource)
+                && string.IsNullOrEmpty(settings.AttachDBFilename) && !settings.UserInstance
+                && database.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                && database.Length > prefix.Length
+                && database[prefix.Length..].All(char.IsAsciiLetterOrDigit);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    private static void CheckTestConnectionGuard()
+    {
+        const string server = @"Server=lpc:.\SQLEXPRESS;";
+        Require(IsIsolatedTestConnection(server + "Database=NexusIrisTest_Checks42"), "Catálogo exclusivo de pruebas");
+        Require(!IsIsolatedTestConnection(server + "Database=NexusIris"), "Bloqueo de la base real");
+        Require(!IsIsolatedTestConnection(server + "Initial Catalog=nExUsIrIs"), "Bloqueo de alias y mayúsculas");
+        Require(!IsIsolatedTestConnection(server), "Catálogo explícito obligatorio");
+        Require(!IsIsolatedTestConnection(server + "Database=NexusIrisTest_"), "Identificador obligatorio");
+        Require(!IsIsolatedTestConnection(server + @"Database=NexusIrisTest_Checks;AttachDbFilename=C:\NexusIris.mdf"),
+            "Sin archivos adjuntos");
+        Require(!IsIsolatedTestConnection("cadena inválida"), "Rechazo de configuración inválida");
     }
 
     private static void CheckExplorationKits()

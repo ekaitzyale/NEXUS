@@ -2,5 +2,8 @@
   <Folder Name="/Consola original/">
     <Project Path="Nexus.csproj" />
   </Folder>
+  <Folder Name="/Pruebas/">
+    <Project Path="tests/Phase0/Nexus.Phase0.Checks.csproj" />
+  </Folder>
   <Project Path="WindowsForms/WindowsForms.csproj" />
 </Solution>

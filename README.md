@@ -60,10 +60,30 @@ La voz, la música, los efectos y el pulido visual están pendientes.
 ## Verificación de la campaña
 
 ```powershell
+dotnet build Nexus.slnx
 dotnet run --project tests/Phase0/Nexus.Phase0.Checks.csproj
 ```
 
-La ejecución básica verifica las reglas de combate, los recursos narrativos y la solvencia de circuitos generados. Con `NEXUS_TEST_SQL_CONNECTION` configurada para una base de pruebas inicializada con el mismo esquema, el ejecutor verifica el repositorio SQL y recorre las salas 01–18 mediante los controles WinForms. Crea y elimina únicamente sus propias partidas de prueba. Configura `NEXUS_TEST_CAPTURES` con una carpeta de salida si quieres guardar capturas del recorrido.
+La solución incluye el ejecutor de pruebas. Sin `NEXUS_TEST_SQL_CONNECTION`, se verifican las reglas de combate, los recursos narrativos y 20 circuitos generados. Para ejecutar también las pruebas SQL y el recorrido WinForms de las salas 01–18, usa una base exclusiva recién creada. El nombre debe empezar por `NexusIrisTest_` y terminar en un identificador alfanumérico. El ejecutor rechaza `NexusIris` y otras conexiones no autorizadas antes de conectarse.
+
+Ejemplo en PowerShell con SQL Server Express local, autenticación integrada y `sqlcmd`:
+
+```powershell
+$server = 'lpc:.\SQLEXPRESS'
+$testDb = 'NexusIrisTest_' + [guid]::NewGuid().ToString('N')
+(Get-Content -Raw sql/01-inicializar.sql).Replace('NexusIris', $testDb) |
+    sqlcmd -S $server -E -C -b
+if ($LASTEXITCODE -ne 0) { throw 'No se pudo inicializar la base de pruebas.' }
+$env:NEXUS_TEST_SQL_CONNECTION = "Server=$server;Database=$testDb;Integrated Security=True;Encrypt=Optional;TrustServerCertificate=True"
+try {
+    dotnet run --project tests/Phase0/Nexus.Phase0.Checks.csproj
+    if ($LASTEXITCODE -ne 0) { throw 'Falló la suite de pruebas.' }
+} finally {
+    Remove-Item Env:NEXUS_TEST_SQL_CONNECTION
+}
+```
+
+La suite crea y elimina sus propias partidas. Puedes eliminar la base temporal que acabas de crear al terminar. Para guardar capturas del recorrido, configura `NEXUS_TEST_CAPTURES` con una carpeta de salida.
 
 ## Organización y material académico
 
@@ -71,4 +91,4 @@ La ejecución básica verifica las reglas de combate, los recursos narrativos y 
 - [Arquitectura y estructura del repositorio](docs/ARQUITECTURA.md)
 - [Guía de estudio para el examen de Programación](docs/examen/GUIA_ESTUDIO.md)
 
-La rama `desenvolvimento-v2` conserva el proyecto original de consola y el juego Windows Forms en una misma solución. Las rutas de código, JSON, SQL y pruebas se mantienen sin cambios para preservar sus dependencias.
+La rama `refactor/organizacion-visualstudio` reúne el proyecto original de consola, el juego Windows Forms y las pruebas en una misma solución.

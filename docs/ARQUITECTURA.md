@@ -1,6 +1,6 @@
 # Arquitectura y estructura del repositorio
 
-Rama de trabajo: `desenvolvimento-v2`. La rama `main` no debe modificarse durante esta reorganización.
+Rama de trabajo: `refactor/organizacion-visualstudio`. La rama `main` conserva la versión histórica.
 
 ## Mapa
 | Ruta | Responsabilidad |
@@ -25,7 +25,7 @@ Rama de trabajo: `desenvolvimento-v2`. La rama `main` no debe modificarse durant
 | `docs/` | Índice, arquitectura y material académico |
 
 ## Dependencias importantes
-1. `Nexus.slnx` referencia `Nexus.csproj` y `WindowsForms/WindowsForms.csproj`.
+1. `Nexus.slnx` incluye el proyecto de consola, Windows Forms y el ejecutor de pruebas en la carpeta **Pruebas**.
 2. `WindowsForms/WindowsForms.csproj` incorpora `../pacot_codex/02_Narrativa/*.json` como recursos embebidos bajo `Narrativa.*`. **No mover ni renombrar estos JSON sin actualizar el proyecto y verificar la carga.**
 3. `tests/Phase0/Nexus.Phase0.Checks.csproj` referencia `../../WindowsForms/WindowsForms.csproj`.
 4. `SaveRepository` utiliza `Microsoft.Data.SqlClient`, `dbo.Partida` y, por defecto, la instancia SQL Server Express local. La conexión se puede cambiar mediante `NEXUS_SQL_CONNECTION`.
@@ -38,10 +38,10 @@ dotnet run --project WindowsForms/WindowsForms.csproj
 dotnet run --project tests/Phase0/Nexus.Phase0.Checks.csproj
 ```
 
-Para la instalación de SQL Server y las condiciones de prueba, consultar el [README principal](../README.md).
+Para ejecutar la suite completa con una base aislada `NexusIrisTest_<identificador>`, consultar el [README principal](../README.md#verificación-de-la-campaña).
 
 ## Reglas de mantenimiento
-- Trabajar sobre `desenvolvimento-v2`; no fusionar automáticamente con `main`.
+- Trabajar sobre `refactor/organizacion-visualstudio`; no fusionar automáticamente con `main`.
 - Conservar el código de consola y Windows Forms como proyectos distintos.
 - No renombrar clases, rutas, archivos JSON o proyectos por motivos estéticos sin ajustar todas las referencias.
 - No eliminar referencias visuales ni documentación original sin una auditoría específica.
