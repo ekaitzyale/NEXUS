@@ -13,6 +13,7 @@ internal static class Program
         Trace.Listeners.Add(new TextWriterTraceListener(Console.Out));
         Trace.AutoFlush = true;
         CheckCombat();
+        CheckExplorationKits();
         CheckPaLimit();
         CheckRoomDistribution();
         CheckNarrative();
@@ -34,6 +35,16 @@ internal static class Program
         else Console.WriteLine("Pruebas SQL y WinForms omitidas. Configura NEXUS_TEST_SQL_CONNECTION.");
     }
 
+    private static void CheckExplorationKits()
+    {
+        var session = new GameSession(hp: 55, kits: 3) { Id = Guid.NewGuid(), Name = "Botiquines" };
+        Require(session.UseExplorationKit() && session.Hp == 85 && session.Kits == 2, "Curación de 30 HP");
+        Require(session.UseExplorationKit() && session.Hp == 100 && session.Kits == 1, "Curación limitada a 100 HP");
+        Require(!session.UseExplorationKit() && session.Kits == 1, "Sin consumo con vida llena");
+        var empty = new GameSession(hp: 55) { Id = Guid.NewGuid(), Name = "Sin botiquines" };
+        Require(!empty.UseExplorationKit() && empty.Hp == 55, "Sin curación con inventario vacío");
+    }
+
     private static void CheckCombat()
     {
         var encounter = new CombatTurn(83, 1, 6);
@@ -43,11 +54,19 @@ internal static class Program
         Require(encounter.Choose(CombatAction.Defend) && encounter.Choose(CombatAction.Reserve)
             && encounter.Choose(CombatAction.UseKit) && encounter.Choose(CombatAction.Reserve), "Plan de turno");
         Require(encounter.Hp == 83 && encounter.Kits == 1, "Acciones aún en cola");
+        var enemy = new RoomEnemy("test", Point.Empty);
+        var plan = encounter.Capture(enemy.Id);
+        encounter = CombatTurn.Restore(plan, enemy);
+        Require(encounter.UsedCharge && encounter.Charges == 5 && encounter.RemainingPa == 0
+            && encounter.Actions.SequenceEqual(plan.Actions), "Restauración del plan y de la carga de JARVIS");
         var result = encounter.Resolve(new FixedRoll(51));
         Require(result.PlayerBlocks == 1 && result.DamageTaken == 20 && result.Healing == 17, "Defensa y curación");
         Require(encounter.Hp == 80 && encounter.Kits == 0 && result.NextPlayerPa == 5, "Consumo y reserva");
         encounter.Next();
         Require(encounter.RemainingPa == 5 && encounter.Actions.Count == 0, "Inicio del siguiente turno");
+        encounter = CombatTurn.Restore(encounter.Capture(enemy.Id), enemy);
+        Require(encounter.Number == 2 && encounter.RemainingPa == 5 && encounter.Result is null,
+            "Restauración del siguiente turno con PA reservados");
 
         var defeated = new CombatTurn(10, 0, 6);
         for (int i = 0; i < 3; i++) Require(defeated.Choose(CombatAction.Reserve), "Reserva");
@@ -234,6 +253,7 @@ internal static class Program
             {
                 Require(ControlsOf<ListBox>(dialog).Single().Items.Count == 1, "No se muestran documentos por descubrir");
                 Require(ControlsOf<TextBox>(dialog).Single().Text.Contains("CANTIDAD: 0"), "Inventario inicial");
+                Require(FindButton(dialog, "USAR") is { Enabled: false }, "Usar deshabilitado sin botiquines");
                 Key(dialog, Keys.I);
             }, () => Key(form, Keys.I));
             Key(form, Keys.Up, 2);
@@ -292,7 +312,7 @@ internal static class Program
             Click(form, "ATACAR");
             WithModal(form, "INVENTARIO", dialog =>
             {
-                Require(ControlsOf<ListBox>(dialog).Single().Items.Count == 2 && FindButton(dialog, "USAR KIT") == null,
+                Require(ControlsOf<ListBox>(dialog).Single().Items.Count == 2 && FindButton(dialog, "USAR") == null,
                     "Inventario de combate solo para consulta");
                 Key(dialog, Keys.I);
             }, () => Key(form, Keys.I));
@@ -317,7 +337,7 @@ internal static class Program
             Require(IsExposed(FindButton(form, "CONTINUAR")!), "Continuar visible en el resultado");
             Capture(form, "resultado");
             ClickLast(form, "CONTINUAR");
-            for (int turn = 0; turn < 6 && FindButton(form, "PAUSA") == null; turn++)
+            for (int turn = 0; turn < 6 && FindButton(form, "ATACAR") != null; turn++)
             {
                 if (FindButton(form, "REINTENTAR") != null)
                     throw new InvalidOperationException("El Cadete cayó en el recorrido de prueba.");
@@ -548,13 +568,33 @@ internal static class Program
                 && checkpoint.Rooms[15].Objectives.Contains("generator") && checkpoint.Rooms[15].DefeatedEnemies.Count == 1
                 && checkpoint.Rooms[16].Objectives.SetEquals(["kit", "generator"]) && !checkpoint.CanExit,
                 "Circuito, generadores, robot, botiquines y puerta persistidos");
+            Require(checkpoint.Combat is null, "Una partida de exploración no contiene turno de combate");
+            WithModal(form, "INVENTARIO", dialog =>
+            {
+                Click(dialog, "USAR");
+                Require(ControlsOf<TextBox>(dialog).Single().Text.Contains("CANTIDAD: 2"), "Inventario actualizado de inmediato");
+                Require(HasText(form, "SALUD 50/100") && HasText(form, "BOTIQUINES 2/5"), "HUD actualizado durante la exploración");
+                Key(dialog, Keys.I);
+            }, () => Key(form, Keys.I));
             Key(form, Keys.E);
             Click(form, "ENFRENTAR");
             Require(HasText(form, "GUARDIÁN-01") && HasText(form, "125/125 HP") && HasText(form, "DAÑO 20"), "Atributos oficiales del guardián");
             Capture(form, "guardian-combate");
-            for (int action = 0; action < 3; action++) Click(form, "DEFENDER");
+            Click(form, "DEFENDER");
+            Click(form, "PAUSA");
+            Click(form, "CONFIGURACIÓN");
+            Click(form, "VOLVER");
+            WithModal(form, "¿SALIR AL MENÚ?", dialog => Click(dialog, "CANCELAR"), () => Click(form, "SALIR AL MENÚ"));
+            Click(form, "CONTINUAR");
+            Require(HasText(form, "PA DISPONIBLES 2"), "Reanudar desde pausa conserva los PA");
+            SaveAndResume("GUARDIÁN-01  /  TURNO 1");
+            Require(HasText(form, "PA DISPONIBLES 2") && FindButton(form, "DESHACER ÚLTIMA ACCIÓN") is { Enabled: true },
+                "Cargar conserva PA y defensa en cola");
+            for (int action = 0; action < 2; action++) Click(form, "DEFENDER");
             Click(form, "FINALIZAR TURNO");
             Require(HasText(form, "Bloqueos: Cadete 3"), "Defensa contra ataques del guardián");
+            SaveAndResume("Bloqueos: Cadete 3");
+            Require(HasText(form, "Cadete 50/100 HP"), "Cargar conserva el resultado ya resuelto");
             Click(form, "CONTINUAR");
             random.Roll = 90;
             for (int turn = 0; turn < 3; turn++)
@@ -585,7 +625,7 @@ internal static class Program
             }, () => Key(form, Keys.E));
             WaitFor(() => FindButton(form, "VOLVER AL MENÚ") is { Enabled: true }, "Misión completada y guardada");
             var ending = Task.Run(() => repository.LoadAsync(entry.Id)).GetAwaiter().GetResult();
-            Require(ending.MissionComplete && ending.Room == 18 && ending.Kits == 2
+            Require(ending.MissionComplete && ending.Room == 18 && ending.Kits == 1
                 && ending.Rooms[17].DefeatedEnemies.SetEquals(["guardian-01"])
                 && ending.Rooms.Values.Sum(room => room.ReadDocuments.Count) == 18
                 && ending.SeenEvents.Contains("JARVIS_S18_FINAL"), "Final, inventario y narración guardados en SQL");

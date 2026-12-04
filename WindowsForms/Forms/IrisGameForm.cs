@@ -301,7 +301,14 @@ public sealed partial class IrisGameForm : Form
         session = loaded;
         savedSession = JsonSerializer.Serialize(Session);
         completionSaved = Session.PhaseComplete;
-        if (Session.MissionComplete) MissionCompleteScreen();
+        if (Session.Combat is { } checkpoint)
+        {
+            var enemy = Session.AdjacentEnemy() ?? throw new InvalidOperationException();
+            combatEnemy = enemy;
+            combat = CombatTurn.Restore(checkpoint, enemy);
+            ContinueFromPause();
+        }
+        else if (Session.MissionComplete) MissionCompleteScreen();
         else if (Session.PhaseComplete) PhaseCompleteScreen();
         else if (Session.Room == GameSession.FirstRoom(Session.Phase)
             && !Session.SeenEvents.Contains($"JARVIS_F{Session.Phase}_INICIO")) StartPhase();
@@ -425,10 +432,11 @@ public sealed partial class IrisGameForm : Form
             Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false,
             Padding = new Padding(28, 25, 28, 20), BackColor = Color.Transparent
         };
-        column.Controls.Add(Button(catalog.Labels("RESULTADO")[4], Explore, 354));
+        column.Controls.Add(Button(catalog.Labels("RESULTADO")[4], ContinueFromPause, 354));
         column.Controls.Add(Button(labels[2], () => Settings(Pause), 354));
         column.Controls.Add(Button(labels[4], () =>
         {
+            CaptureCombat(Session);
             if (savedSession == JsonSerializer.Serialize(Session)
                 || Confirm("¿SALIR AL MENÚ?", "Se perderá el progreso no guardado.", labels[4])) MainMenu();
         }, 354));
@@ -436,6 +444,18 @@ public sealed partial class IrisGameForm : Form
         composition.Controls.Add(frame, 1, 1);
         page.Controls.Add(composition);
         bar.SendToBack();
+    }
+
+    private void ContinueFromPause()
+    {
+        if (combat is null) Explore();
+        else if (combat.Result is { } result) CombatResultScreen(result);
+        else CombatScreen();
+    }
+
+    private void CaptureCombat(GameSession game)
+    {
+        game.Combat = combat is { } turn && combatEnemy is { } enemy ? turn.Capture(enemy.Id) : null;
     }
 
     private async Task SaveFromPause(Label status)
@@ -446,6 +466,7 @@ public sealed partial class IrisGameForm : Form
 
     private async Task<bool> SaveSession(GameSession game, bool create = false)
     {
+        CaptureCombat(game);
         var snapshot = JsonSerializer.Serialize(game);
         if (!await Database(() => saves.SaveAsync(game, create))) return false;
         savedSession = snapshot;

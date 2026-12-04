@@ -37,6 +37,9 @@ internal sealed class GameSession
     public int Hp { get; private set; } = MaxHp;
     public int Kits { get; private set; }
     public int Charges { get; private set; } = InitialCharges;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CombatCheckpoint? Combat { get; set; }
+    [JsonIgnore] public bool CanUseExplorationKit => Kits > 0 && Hp < MaxHp;
     public HashSet<int> CompletedPhases { get; init; } = new();
     public HashSet<string> Flags { get; init; } = new(StringComparer.Ordinal);
     public HashSet<string> SeenEvents { get; init; } = new(StringComparer.Ordinal);
@@ -52,6 +55,14 @@ internal sealed class GameSession
         Hp = hp;
         Kits = kits;
         Charges = charges;
+    }
+
+    public bool UseExplorationKit()
+    {
+        if (!CanUseExplorationKit) return false;
+        Hp = Math.Min(MaxHp, Hp + CombatTurn.KitHealing);
+        Kits--;
+        return true;
     }
 
     [JsonIgnore] public Point Position => new(X, Y);
@@ -265,5 +276,7 @@ internal sealed class GameSession
         && CanStandAt(Position)
         && Enumerable.Range(1, Room - 1).All(CanLeave)
         && (!IsEnemyDefeated(2, "security-02") || TutorialChargeUsed)
+        && (Combat is null || (!PhaseComplete && AdjacentEnemy() is { } enemy
+            && enemy.Id == Combat.EnemyId && Combat.IsValid(enemy)))
         && (!PhaseComplete || (Room == LastRoom && (Phase == 3 ? IsAdjacent(Device) : CanExit && InReach(Exit))));
 }

@@ -250,6 +250,7 @@ public sealed partial class IrisGameForm
         finish.Enabled = Encounter.RemainingPa == 0 && (!Session.RequiresTutorialCharge || Encounter.UsedCharge);
         controls.Controls.Add(finish);
         controls.Controls.Add(InventoryButton());
+        controls.Controls.Add(Button(catalog.Labels("PAUSA")[0], Pause, 120));
 
         page.Controls.Add(controls);
         page.Controls.Add(moves);
@@ -298,7 +299,11 @@ public sealed partial class IrisGameForm
     private void ResolveCombat()
     {
         if (Encounter.RemainingPa != 0 || (Session.RequiresTutorialCharge && !Encounter.UsedCharge)) return;
-        var result = Encounter.Resolve(combatRandom);
+        CombatResultScreen(Encounter.Resolve(combatRandom));
+    }
+
+    private void CombatResultScreen(TurnResult result)
+    {
         var labels = catalog.Labels("RESULTADO");
         var page = Page(labels[0], $"TURNO {Encounter.Number}");
         var body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2 };
@@ -316,6 +321,7 @@ public sealed partial class IrisGameForm
         var bar = Bar(page);
         bar.Controls.Add(Button(labels[4], ContinueCombat));
         bar.Controls.Add(InventoryButton());
+        bar.Controls.Add(Button(catalog.Labels("PAUSA")[0], Pause, 120));
         page.Controls.Add(body);
         bar.SendToBack();
 
@@ -332,6 +338,7 @@ public sealed partial class IrisGameForm
     private void ContinueCombat()
     {
         var enemy = combatEnemy ?? throw new InvalidOperationException();
+        Session.Combat = null;
         Session.ApplyCombat(Encounter, enemy);
         if (Session.Hp == 0) Failure();
         else if (Session.IsEnemyDefeated(Session.Room, enemy.Id))

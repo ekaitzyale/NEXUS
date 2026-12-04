@@ -2,7 +2,8 @@ namespace WindowsForms;
 
 public sealed partial class IrisGameForm
 {
-    private sealed record InventoryEntry(string Name, string Description, int? Quantity = null, TerminalDocument? Document = null)
+    private sealed record InventoryEntry(string Name, string Description, int? Quantity = null,
+        TerminalDocument? Document = null, bool IsKit = false)
     {
         public override string ToString() => Quantity is int count ? $"{Name}  ×{count}" : Name;
     }
@@ -23,7 +24,8 @@ public sealed partial class IrisGameForm
     {
         int kits = combat?.Kits ?? Session.Kits;
         yield return new InventoryEntry("BOTIQUINES",
-            $"Recupera {CombatTurn.KitHealing} HP. En combate, USAR KIT cuesta 1 PA. Capacidad máxima: {GameSession.MaxKits}.", kits);
+            $"Recupera hasta {CombatTurn.KitHealing} HP. En combate, USAR KIT cuesta 1 PA. Capacidad máxima: {GameSession.MaxKits}.",
+            kits, IsKit: true);
 
         foreach (var (room, objective, entry) in MissionItems)
             if (Session.HasObjective(room, objective))
@@ -78,13 +80,23 @@ public sealed partial class IrisGameForm
             if (entries.SelectedItem is InventoryEntry { Document: { } document }) OpenDocument(document, dialog);
         }, 175);
         detailBar.Controls.Add(read);
+        var use = Button("USAR", () => { }, 175);
+        use.Click += (_, _) =>
+        {
+            if (board is null || combat is not null || !Session.UseExplorationKit()) return;
+            UpdateExploration();
+            entries.Items[0] = InventoryEntries().First();
+            UpdateDetails();
+        };
+        detailBar.Controls.Add(use);
         detailBar.SendToBack();
         details.Padding = new Padding(10);
         details.Controls.Add(detailBody);
         body.Controls.Add(entries, 0, 0);
         body.Controls.Add(details, 1, 0);
 
-        entries.SelectedIndexChanged += (_, _) =>
+        entries.SelectedIndexChanged += (_, _) => UpdateDetails();
+        void UpdateDetails()
         {
             if (entries.SelectedItem is not InventoryEntry selected) return;
             name.Text = selected.Name;
@@ -92,7 +104,9 @@ public sealed partial class IrisGameForm
                 ? $"CANTIDAD: {quantity}{Environment.NewLine}{Environment.NewLine}{selected.Description}"
                 : selected.Description;
             read.Visible = selected.Document is not null;
-        };
+            use.Visible = selected.IsKit && board is not null && combat is null;
+            use.Enabled = use.Visible && Session.CanUseExplorationKit;
+        }
         entries.DoubleClick += (_, _) => read.PerformClick();
         entries.SelectedIndex = 0;
 

@@ -6,6 +6,23 @@ internal sealed record TurnResult(
     IReadOnlyList<CombatAction> Player, IReadOnlyList<CombatAction> Enemy,
     int DamageDealt, int DamageTaken, int Healing, int PlayerBlocks, int EnemyBlocks, int NextPlayerPa, int NextEnemyPa);
 
+internal sealed record CombatCheckpoint(string EnemyId, int Hp, int Kits, int Charges, int EnemyHp,
+    int RemainingPa, int EnemyPa, int Number, bool UsedCharge, CombatAction[] Actions, TurnResult? Result)
+{
+    public bool IsValid(RoomEnemy enemy) =>
+        Hp is >= 0 and <= GameSession.MaxHp && Kits is >= 0 and <= GameSession.MaxKits
+        && Charges is >= 0 and <= GameSession.InitialCharges && EnemyHp >= 0 && EnemyHp <= enemy.MaxHp
+        && Number > 0 && EnemyPa >= CombatTurn.BasePa
+        && RemainingPa >= 0 && Actions is not null && Actions.Length <= CombatTurn.MaxPa
+        && RemainingPa <= CombatTurn.MaxPa - Actions.Length && Actions.All(action => Enum.IsDefined(action))
+        && (Result is null
+            ? Hp > 0 && EnemyHp > 0
+            : RemainingPa == 0 && Result.Player is not null && Result.Player.SequenceEqual(Actions)
+                && Result.Enemy is not null && Result.Enemy.Count == EnemyPa && Result.Enemy.All(action => Enum.IsDefined(action))
+                && Result.NextPlayerPa is >= CombatTurn.BasePa and <= CombatTurn.MaxPa
+                && Result.NextEnemyPa == CombatTurn.BasePa + Result.Enemy.Count(action => action == CombatAction.Reserve));
+}
+
 internal sealed class CombatTurn(int hp, int kits, int charges, int enemyMaxHp = 40, int enemyDamage = 10)
 {
     public const int BasePa = 3;
@@ -26,6 +43,25 @@ internal sealed class CombatTurn(int hp, int kits, int charges, int enemyMaxHp =
     public int RemainingPa { get; private set; } = BasePa;
     public int Number { get; private set; } = 1;
     public bool UsedCharge { get; private set; }
+    public TurnResult? Result => result;
+
+    public CombatCheckpoint Capture(string enemyId) =>
+        new(enemyId, Hp, Kits, Charges, EnemyHp, RemainingPa, enemyPa, Number, UsedCharge, actions.ToArray(), result);
+
+    public static CombatTurn Restore(CombatCheckpoint checkpoint, RoomEnemy enemy)
+    {
+        var turn = new CombatTurn(checkpoint.Hp, checkpoint.Kits, checkpoint.Charges, enemy.MaxHp, enemy.Damage)
+        {
+            EnemyHp = checkpoint.EnemyHp,
+            RemainingPa = checkpoint.RemainingPa,
+            enemyPa = checkpoint.EnemyPa,
+            Number = checkpoint.Number,
+            UsedCharge = checkpoint.UsedCharge,
+            result = checkpoint.Result
+        };
+        turn.actions.AddRange(checkpoint.Actions);
+        return turn;
+    }
     public int SelectableCharges => result is null ? Math.Min(Charges, MaxPa - RemainingPa - actions.Count) : 0;
     public bool CanUseKit
     {
