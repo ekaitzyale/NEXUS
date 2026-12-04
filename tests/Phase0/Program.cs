@@ -1,5 +1,8 @@
 using System.Reflection;
 using System.Diagnostics;
+using System.Data;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.Data.SqlClient;
 using WindowsForms;
 
@@ -26,6 +29,7 @@ internal static class Program
         CheckRoomDistribution();
         CheckNarrative();
         CheckTestConnectionGuard();
+        RequireInvalidSave(() => Task.FromResult(SaveRepository.ReadSession("{"))).GetAwaiter().GetResult();
         for (int i = 0; i < 20; i++)
         {
             using var puzzle = new CircuitPuzzle();
@@ -36,6 +40,8 @@ internal static class Program
         if (!string.IsNullOrWhiteSpace(connection))
         {
             Task.Run(() => CheckSave(connection)).GetAwaiter().GetResult();
+            Task.Run(() => CheckSaveIntegrity(connection)).GetAwaiter().GetResult();
+            Console.WriteLine("OK: formato histórico, JSON inválido e incompleto, combate coherente y conflicto de escritura.");
             Console.WriteLine("OK: crear, listar, guardar, cargar y eliminar en SQL Server.");
             CheckUi(connection);
             Console.WriteLine("OK: recorrido WinForms 01–18, generadores, GUARDIÁN-01, inventario, guardado y final.");
@@ -184,6 +190,102 @@ internal static class Program
         Require(puzzle.Solved, "Circuito 5×5 resoluble");
     }
 
+    private static async Task CheckSaveIntegrity(string connection)
+    {
+        var repository = new SaveRepository(connection);
+        var session = new GameSession(room: 2, x: 4, kits: 1) { Id = Guid.NewGuid(), Name = "Integridad" };
+        session.Rooms[1] = new RoomProgress { Objectives = ["kit"] };
+        await repository.SaveAsync(session, create: true);
+        try
+        {
+            var legacy = JsonSerializer.Serialize(session);
+            Require(!legacy.Contains("\"Combat\"") && !legacy.Contains("\"SavedRevision\"")
+                && (await repository.LoadAsync(session.Id)).Combat is null, "JSON anterior sin estado de combate");
+            var first = await repository.LoadAsync(session.Id);
+            var second = await repository.LoadAsync(session.Id);
+            first.SeenEvents.Add("JARVIS_F0_INICIO");
+            second.SeenEvents.Add("JARVIS_S01_KIT");
+            var winners = await Task.WhenAll(TrySave(first), TrySave(second));
+            Require(winners.Count(saved => saved) == 1, "Exactamente un escritor concurrente tiene éxito");
+            var stored = await repository.LoadAsync(session.Id);
+            Require(stored.SeenEvents.SetEquals((winners[0] ? first : second).SeenEvents), "El escritor obsoleto no sobrescribe");
+            await repository.SaveAsync(stored.RetryPhase());
+
+            string[] invalidStates =
+            [
+                legacy.Replace("\"Hp\":100,", ""),
+                legacy.Replace("\"Kits\":1", "\"Kits\":\"1\""),
+                legacy.Replace("\"Hp\":100", "\"Hp\":100,\"Hp\":100"),
+                legacy.Replace("\"PendingEvents\":[]", "\"PendingEvents\":[null]"),
+                legacy.Replace("\"ReadDocuments\":[]", "\"ReadDocuments\":null")
+            ];
+            await ExecuteSql(connection, "UPDATE dbo.Partida SET Sala = 2 WHERE Id = @id;", session.Id);
+            foreach (string state in invalidStates)
+                await RejectState(state);
+
+            var enemy = session.AdjacentEnemy()!;
+            var turn = new CombatTurn(session.Hp, session.Kits, session.Charges);
+            turn.AllocateCharges(1);
+            for (int i = 0; i < 4; i++) turn.Choose(CombatAction.Attack);
+            turn.Resolve(new FixedRoll(51));
+            session.Combat = turn.Capture(enemy.Id);
+            var checkpoint = session.Combat;
+            Require(checkpoint.IsValid(enemy, session), "Checkpoint real válido");
+            var valid = JsonSerializer.Serialize(session);
+            await SetState(valid);
+            Require((await repository.LoadAsync(session.Id)).Combat?.Result?.DamageDealt == 40,
+                "Resultado de combate válido se restaura desde SQL");
+            foreach (var corrupt in new[]
+            {
+                checkpoint with { EnemyId = "otro" },
+                checkpoint with { Kits = 0 },
+                checkpoint with { EnemyPa = 4 },
+                checkpoint with { Result = checkpoint.Result! with { DamageDealt = 99 } },
+                checkpoint with { Result = checkpoint.Result! with { NextPlayerPa = 10 } },
+                checkpoint with { Actions = [], RemainingPa = 0, Result = null }
+            })
+            {
+                session.Combat = corrupt;
+                await RejectState(JsonSerializer.Serialize(session));
+            }
+            var incomplete = JsonNode.Parse(valid)!;
+            incomplete["Combat"]!.AsObject().Remove("Charges");
+            await RejectState(incomplete.ToJsonString());
+        }
+        finally { await repository.DeleteAsync(session.Id); }
+
+        async Task<bool> TrySave(GameSession candidate)
+        {
+            try { await repository.SaveAsync(candidate); return true; }
+            catch (InvalidDataException error) when (error.Message.Contains("otra sesión")) { return false; }
+        }
+        Task SetState(string state) => ExecuteSql(connection, "UPDATE dbo.Partida SET Estado = @state WHERE Id = @id;",
+            session.Id, new SqlParameter("@state", SqlDbType.NVarChar, -1) { Value = state });
+        async Task RejectState(string state)
+        {
+            await SetState(state);
+            await RequireInvalidSave(() => repository.LoadAsync(session.Id));
+        }
+    }
+
+    private static async Task RequireInvalidSave(Func<Task> load)
+    {
+        try { await load(); }
+        catch (InvalidDataException) { return; }
+        throw new InvalidOperationException("Se aceptó una partida inválida.");
+    }
+
+    private static async Task ExecuteSql(string connection, string sql, Guid id, params SqlParameter[] parameters)
+    {
+        using var database = new SqlConnection(connection);
+        await database.OpenAsync();
+        using var command = database.CreateCommand();
+        command.CommandText = sql;
+        command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = id;
+        command.Parameters.AddRange(parameters);
+        Require(await command.ExecuteNonQueryAsync() == 1, "Actualización de la partida de prueba");
+    }
+
     private static async Task CheckSave(string connection)
     {
         var repository = new SaveRepository(connection);
@@ -318,7 +420,13 @@ internal static class Program
             Require(!HasText(form, "PARTIDA GUARDADA"), "Un guardado fallido no se presenta como exitoso");
             WithModal(form, "¿SALIR AL MENÚ?", dialog => Click(dialog, "CANCELAR"), () => Click(form, "SALIR AL MENÚ"));
             Require(FindButton(form, "GUARDAR PARTIDA") != null, "Cancelar conserva la pausa y el progreso");
-            Task.Run(() => repository.SaveAsync(original, create: true)).GetAwaiter().GetResult();
+            Task.Run(async () =>
+            {
+                await repository.SaveAsync(original, create: true);
+                await ExecuteSql(Environment.GetEnvironmentVariable("NEXUS_TEST_SQL_CONNECTION")!,
+                    "UPDATE dbo.Partida SET FechaGuardado = @revision WHERE Id = @id;", saved.Id,
+                    new SqlParameter("@revision", SqlDbType.DateTime2) { Scale = 3, Value = saved.SavedAt });
+            }).GetAwaiter().GetResult();
             Click(form, "GUARDAR PARTIDA");
             WaitFor(() => HasText(form, "PARTIDA GUARDADA"), "Guardado manual");
             ExitWithoutWarning(form);

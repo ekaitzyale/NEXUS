@@ -10,9 +10,9 @@ internal sealed record RoomEnemy(string Id, Point Position, int MaxHp = 40, int 
 
 internal sealed class RoomProgress
 {
-    public HashSet<string> Objectives { get; init; } = new(StringComparer.Ordinal);
-    public HashSet<string> DefeatedEnemies { get; init; } = new(StringComparer.Ordinal);
-    public HashSet<string> ReadDocuments { get; init; } = new(StringComparer.Ordinal);
+    [JsonRequired] public HashSet<string> Objectives { get; init; } = new(StringComparer.Ordinal);
+    [JsonRequired] public HashSet<string> DefeatedEnemies { get; init; } = new(StringComparer.Ordinal);
+    [JsonRequired] public HashSet<string> ReadDocuments { get; init; } = new(StringComparer.Ordinal);
 }
 
 internal sealed class GameSession
@@ -29,6 +29,7 @@ internal sealed class GameSession
 
     public required Guid Id { get; init; }
     public required string Name { get; init; }
+    [JsonIgnore] public DateTime? SavedRevision { get; set; }
     [JsonInclude] public int Phase { get; private set; }
     [JsonInclude] public PhaseResources? EntryResources { get; private set; }
     public int Room { get; private set; } = 1;
@@ -248,12 +249,12 @@ internal sealed class GameSession
 
     public GameSession RetryPhase()
     {
-        if (Phase == 0) return new GameSession { Id = Id, Name = Name };
+        if (Phase == 0) return new GameSession { Id = Id, Name = Name, SavedRevision = SavedRevision };
         var entry = EntryResources ?? throw new InvalidOperationException();
         int firstRoom = FirstRoom(Phase);
         return new GameSession(room: firstRoom, hp: entry.Hp, kits: entry.Kits, charges: entry.Charges)
         {
-            Id = Id, Name = Name, Phase = Phase, EntryResources = entry,
+            Id = Id, Name = Name, SavedRevision = SavedRevision, Phase = Phase, EntryResources = entry,
             CompletedPhases = CompletedPhases.Where(phase => phase < Phase).ToHashSet(),
             Flags = new HashSet<string>(Flags, StringComparer.Ordinal),
             SeenEvents = SeenEvents.Where(id => Enumerable.Range(0, Phase).Any(phase => id.StartsWith($"JARVIS_F{phase}_", StringComparison.Ordinal))
@@ -267,9 +268,11 @@ internal sealed class GameSession
         Id != Guid.Empty && !string.IsNullOrWhiteSpace(Name) && Name.Length <= 60
         && Phase is >= 0 and <= LastPlayablePhase && Room >= FirstRoom(Phase) && Room <= LastRoom
         && Hp is > 0 and <= MaxHp && Kits is >= 0 and <= MaxKits && Charges is >= 0 and <= InitialCharges
-        && Flags is not null && SeenEvents is not null && PendingEvents is not null
+        && HasValidIds(Flags) && HasValidIds(SeenEvents) && HasValidIds(PendingEvents)
         && Rooms is not null && Rooms.All(entry => entry.Key >= 1 && entry.Key <= Room
-            && entry.Value is { Objectives: not null, DefeatedEnemies: not null, ReadDocuments: not null })
+            && entry.Value is { } progress && HasValidIds(progress.Objectives) && HasValidIds(progress.ReadDocuments)
+            && HasValidIds(progress.DefeatedEnemies)
+            && progress.DefeatedEnemies.All(id => Enemies(entry.Key).Any(enemy => enemy.Id == id)))
         && CompletedPhases is not null && CompletedPhases.All(phase => phase >= 0 && phase <= Phase)
         && (Phase == 0 || (Enumerable.Range(0, Phase).All(CompletedPhases.Contains)
             && EntryResources is { Hp: > 0 and <= MaxHp, Kits: >= 0 and <= MaxKits, Charges: >= 0 and <= InitialCharges }))
@@ -277,6 +280,9 @@ internal sealed class GameSession
         && Enumerable.Range(1, Room - 1).All(CanLeave)
         && (!IsEnemyDefeated(2, "security-02") || TutorialChargeUsed)
         && (Combat is null || (!PhaseComplete && AdjacentEnemy() is { } enemy
-            && enemy.Id == Combat.EnemyId && Combat.IsValid(enemy)))
+            && enemy.Id == Combat.EnemyId && Combat.IsValid(enemy, this)))
         && (!PhaseComplete || (Room == LastRoom && (Phase == 3 ? IsAdjacent(Device) : CanExit && InReach(Exit))));
+
+    private static bool HasValidIds(IEnumerable<string>? ids) =>
+        ids is not null && ids.All(id => !string.IsNullOrWhiteSpace(id));
 }
