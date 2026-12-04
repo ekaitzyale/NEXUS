@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading;
 
 namespace NEXUS
@@ -19,7 +19,7 @@ namespace NEXUS
 
         public void MostrarLogs()
         {
-            Console.Clear();
+            if (!Console.IsOutputRedirected) Console.Clear();
             Console.ForegroundColor = ConsoleColor.Cyan;
             Console.WriteLine("==================================================================");
             Console.WriteLine("         CONSOLA DE COMUNICACIÓN IRIS — LOGS RECEPCIONADOS");

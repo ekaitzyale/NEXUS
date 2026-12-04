@@ -1,5 +1,7 @@
 # Diseño del Juego — NEXUS
 
+> Diseño académico de una etapa anterior. Para el funcionamiento vigente, consulta el [README principal](../README.md).
+
 ## 1. Visión del Juego
 NEXUS es un simulador táctico por turnos donde el operador gestiona unidades biológicas (`Cadete`) y mecánicas (`Robot`) frente a amenazas (`Enemigo`). El objetivo es completar misiones de exploración en una cuadrícula, optimizar recursos de energía y gestionar un inventario limitado.
 

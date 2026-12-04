@@ -395,7 +395,17 @@ public sealed partial class IrisGameForm : Form
     private bool AskToExit()
     {
         var labels = catalog.Labels("CONFIRMAR_SALIDA");
-        return Confirm(labels[0], "Se perderá el progreso no guardado.", labels[2]);
+        string message = HasUnsavedProgress()
+            ? "Se perderá el progreso no guardado."
+            : "Se cerrará NEXUS.";
+        return Confirm(labels[0], message, labels[2]);
+    }
+
+    private bool HasUnsavedProgress()
+    {
+        if (session is not { } game) return false;
+        CaptureCombat(game);
+        return savedSession != JsonSerializer.Serialize(game);
     }
 
     private void StartPhase()
@@ -436,8 +446,7 @@ public sealed partial class IrisGameForm : Form
         column.Controls.Add(Button(labels[2], () => Settings(Pause), 354));
         column.Controls.Add(Button(labels[4], () =>
         {
-            CaptureCombat(Session);
-            if (savedSession == JsonSerializer.Serialize(Session)
+            if (!HasUnsavedProgress()
                 || Confirm("¿SALIR AL MENÚ?", "Se perderá el progreso no guardado.", labels[4])) MainMenu();
         }, 354));
         frame.Controls.Add(column);

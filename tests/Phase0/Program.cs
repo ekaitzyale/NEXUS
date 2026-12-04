@@ -384,6 +384,7 @@ internal static class Program
         try
         {
             WaitFor(() => FindButton(form, "NUEVA PARTIDA") != null, "Menú principal");
+            CheckCloseMessage("Se cerrará NEXUS.", () => Click(form, "SALIR"));
             Click(form, "NUEVA PARTIDA");
             ControlsOf<TextBox>(form).Single().Text = name;
             Capture(form, "identificacion");
@@ -418,6 +419,7 @@ internal static class Program
             WithModal(form, "PARTIDA NO DISPONIBLE", dialog => Click(dialog, "CERRAR"),
                 () => Click(form, "GUARDAR PARTIDA"));
             Require(!HasText(form, "PARTIDA GUARDADA"), "Un guardado fallido no se presenta como exitoso");
+            CheckCloseMessage("Se perderá el progreso no guardado.", form.Close);
             WithModal(form, "¿SALIR AL MENÚ?", dialog => Click(dialog, "CANCELAR"), () => Click(form, "SALIR AL MENÚ"));
             Require(FindButton(form, "GUARDAR PARTIDA") != null, "Cancelar conserva la pausa y el progreso");
             Task.Run(async () =>
@@ -429,6 +431,7 @@ internal static class Program
             }).GetAwaiter().GetResult();
             Click(form, "GUARDAR PARTIDA");
             WaitFor(() => HasText(form, "PARTIDA GUARDADA"), "Guardado manual");
+            CheckCloseMessage("Se cerrará NEXUS.", form.Close);
             ExitWithoutWarning(form);
             Click(form, "CONTINUAR");
             WaitFor(() => ControlsOf<ListBox>(form).Any(), "Listado de partidas");
@@ -787,6 +790,16 @@ internal static class Program
                 Key(form, Keys.Down);
                 Key(form, Keys.Right, 2);
                 Key(form, Keys.Up);
+            }
+
+            void CheckCloseMessage(string expected, Action close)
+            {
+                WithModal(form, "¿QUIERES SALIR?", dialog =>
+                {
+                    Require(ControlsOf<TextBox>(dialog).Single().Text == expected, "Mensaje de cierre según el guardado");
+                    Click(dialog, "CANCELAR");
+                }, close);
+                Require(!form.IsDisposed, "Cancelar conserva la ventana");
             }
 
             void SaveAndResume(string title)

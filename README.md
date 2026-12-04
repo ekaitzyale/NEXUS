@@ -19,7 +19,7 @@ Juego de escritorio en C# con .NET 10, Windows Forms y SQL Server. La campaña c
 
 La conexión predeterminada utiliza la instancia local `SQLEXPRESS` por memoria compartida y la autenticación de Windows. Para otra instancia, configura la variable de entorno `NEXUS_SQL_CONNECTION` antes de iniciar el juego. La cuenta del juego necesita permisos de lectura, inserción, actualización y eliminación sobre `dbo.Partida`. Mantén las credenciales fuera del repositorio.
 
-El proyecto de consola anterior sigue disponible en `Nexus.csproj`. Los cuatro JSON del paquete se incorporan al ejecutable durante la compilación.
+El proyecto original de consola sigue disponible en `Nexus.csproj` y mantiene su sesión solo en memoria. Los cuatro JSON del paquete se incorporan al ejecutable de Windows Forms durante la compilación.
 
 ## Fase 0
 
@@ -32,7 +32,8 @@ El proyecto de consola anterior sigue disponible en `Nexus.csproj`. Los cuatro J
 
 - Durante la exploración y el combate, pulsa **I** o **INVENTARIO** para consultar botiquines, objetos de misión y documentos encontrados. Pulsa **I** de nuevo o selecciona **CERRAR** para regresar.
 - La primera lectura de cada documento ocurre en su terminal. Después puedes volver a leerlo desde el inventario, sin narración.
-- El inventario es de consulta. Puedes llevar hasta cinco botiquines y usarlos en combate con **USAR KIT**. Cada uso cuesta 1 PA y recupera hasta 30 HP.
+- Puedes llevar hasta cinco botiquines. En exploración, selecciónalos en el inventario y pulsa **USAR** para recuperar hasta 30 HP sin gastar PA. En combate el inventario es de consulta y la acción **USAR KIT** cuesta 1 PA.
+- **PAUSA** permite guardar también durante el combate. Al cargar, se restaura el turno guardado. Si cierras el juego, la confirmación advierte de la pérdida de progreso solo cuando hay cambios pendientes.
 - El Cadete comienza cada turno con 3 PA básicos. Cada acción **RESERVAR** aporta +1 PA al siguiente turno y cada carga de JARVIS aporta +1 PA al actual. El total del turno está limitado a 10 PA. Los PA asignados a acciones todavía cuentan para el límite hasta que se resuelva el turno.
 
 ## Fase 1 — Señal Perdida

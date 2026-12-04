@@ -47,7 +47,7 @@ namespace NEXUS
         }
 
         // 3. Utilizar un objeto por índice
-        public Objeto UsarObjeto(int numeroCasilla)
+        public Objeto? UsarObjeto(int numeroCasilla)
         {
             int posicion = numeroCasilla - 1; // Convertimos de 1-10 a 0-9
 

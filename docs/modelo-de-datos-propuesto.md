@@ -1,5 +1,7 @@
 # Modelo de Datos Propuesto (SQL Server)
 
+> Propuesta académica histórica. El esquema implementado se describe en el [script de inicialización](../sql/01-inicializar.sql).
+
 ## 1. Esquema Relacional
 - **`Jugador`**: `IdJugador` (PK, INT), `Nombre` (VARCHAR), `FechaCreacion` (DATETIME).
 - **`Personaje`**: `IdPersonaje` (PK, INT), `IdJugador` (FK), `Nombre` (VARCHAR), `Salud` (INT), `TipoPersonaje` (VARCHAR: 'Cadete', 'Robot', 'Enemigo'), `PosicionX` (INT), `PosicionY` (INT).

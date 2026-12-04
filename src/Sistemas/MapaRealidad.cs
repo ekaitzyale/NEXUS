@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace NEXUS
 {
@@ -14,7 +14,7 @@ namespace NEXUS
 
         public void GestionarModuloMapas()
         {
-            Console.Clear();
+            if (!Console.IsOutputRedirected) Console.Clear();
             Console.ForegroundColor = ConsoleColor.DarkGreen;
             Console.WriteLine("==================================================================");
             Console.WriteLine("           CARTOGRAFÍA DE REALIDADES — RENDERIZADO 2D");
@@ -25,7 +25,8 @@ namespace NEXUS
             Console.WriteLine("1. Sector Alfa (Estable)");
             Console.WriteLine("2. Sector IRIS-12 (Anomalía Cero)");
             Console.Write("Opción: ");
-            string subOpcion = Console.ReadLine();
+            string? subOpcion = Console.ReadLine();
+            if (subOpcion is null) return;
 
             if (subOpcion == "2")
                 GenerarMapaAnomalo();
