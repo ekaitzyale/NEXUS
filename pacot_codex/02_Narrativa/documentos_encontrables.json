@@ -193,7 +193,7 @@
     "titulo": "TRANSMISIÓN FINAL — IRIS",
     "fecha": "2187-06-22",
     "origen": "Registro Central",
-    "texto": "Se ha preservado una señal que no corresponde a ninguna fuente identificada por los sistemas de la nave. La última conclusión del equipo permanece registrada: «No estamos solos. Y nunca lo estuvimos».",
+    "texto": "El Registro Central conserva una señal de origen desconocido. Durante el último experimento del NÚCLEO ZERO, una anomalía espacial coincidió con la pérdida simultánea de todas las señales vitales de la tripulación. Los datos son compatibles con un traslado, pero el destino y el estado de la tripulación siguen sin confirmarse. La señal que precedió al incidente sigue activa.",
     "lectura": "Solo en terminal de la sala; sin voz ni archivo de relectura",
     "obligatorio": false
   }

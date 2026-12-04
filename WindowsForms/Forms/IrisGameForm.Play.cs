@@ -169,7 +169,11 @@ public sealed partial class IrisGameForm
         }
         else if (Session.Room == 18 && Session.CompleteMission())
         {
-            Speak(18, "evento_nucleo");
+            Speak(18, "evento_final_registros");
+            Speak(18, "evento_final_tripulacion");
+            Speak(18, "evento_final_anomalia");
+            Speak(18, "evento_final_traslado");
+            Speak(18, "evento_final_senal");
             Speak(18, "evento_final");
             MissionCompleteScreen();
             return;

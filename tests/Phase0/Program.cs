@@ -762,7 +762,15 @@ internal static class Program
             ExitRoom();
 
             Require(HasText(form, "Núcleo Central"), "Sala 18");
-            ReadTerminal("TRANSMISIÓN FINAL — IRIS");
+            Key(form, Keys.Right, 2);
+            Key(form, Keys.Up);
+            WithModal(form, "TRANSMISIÓN FINAL — IRIS", dialog =>
+            {
+                Require(ControlsOf<TextBox>(dialog).Single().Text.Contains("Los datos son compatibles con un traslado"),
+                    "La transmisión conserva la incertidumbre sobre la tripulación");
+                Capture(dialog, "final-transmision");
+                Click(dialog, "CERRAR");
+            }, () => Key(form, Keys.E));
             WithModal(form, "INVENTARIO", dialog =>
             {
                 Require(ControlsOf<ListBox>(dialog).Single().Items.Count == 20, "18 documentos, chip y botiquines");
@@ -770,18 +778,35 @@ internal static class Program
             }, () => Key(form, Keys.I));
             Key(form, Keys.Down);
             Key(form, Keys.Right);
-            WithModal(form, "JARVIS", dialog =>
+            string[] finalLines =
+            [
+                "Cadete, he recuperado los últimos registros del NÚCLEO ZERO.",
+                "Los sensores confirman que la tripulación ya no se encuentra a bordo de la IRIS.",
+                "Durante el último experimento se produjo una anomalía espacial. Las señales vitales desaparecieron simultáneamente.",
+                "Todo indica que fueron trasladados a una ubicación desconocida. No puedo determinar su destino ni confirmar su estado actual.",
+                "Sin embargo, la señal que provocó el incidente continúa activa.",
+                "No estamos solos. Y nunca lo estuvimos."
+            ];
+            int finalLine = 0;
+            WithModals(form, Enumerable.Repeat("JARVIS", finalLines.Length).ToArray(), dialog =>
             {
-                Require(ControlsOf<TextBox>(dialog).Single().Text == "No estamos solos. Y nunca lo estuvimos.", "Desenlace oficial");
+                Require(ControlsOf<TextBox>(dialog).Single().Text == finalLines[finalLine], "Orden y texto del desenlace");
+                Require(!HasText(form, "MISIÓN COMPLETADA"), "La pantalla final espera el último diálogo");
+                Capture(dialog, $"final-jarvis-{++finalLine:00}");
                 Click(dialog, "CONTINUAR");
             }, () => Key(form, Keys.E));
-            WaitFor(() => FindButton(form, "VOLVER AL MENÚ") is { Enabled: true }, "Misión completada y guardada");
+            WaitFor(() => FindButton(form, "VOLVER AL MENÚ") is { Enabled: true }
+                && Task.Run(repository.ListAsync).GetAwaiter().GetResult().Any(save => save.Id == entry.Id && save.Completed),
+                "Misión completada y guardada automáticamente");
+            Capture(form, "final-mision-completada");
             var ending = Task.Run(() => repository.LoadAsync(entry.Id)).GetAwaiter().GetResult();
             Require(ending.MissionComplete && ending.Room == 18 && ending.Kits == 1
                 && ending.Rooms[17].DefeatedEnemies.SetEquals(["guardian-01"])
                 && ending.Rooms.Values.Sum(room => room.ReadDocuments.Count) == 18
+                && ending.SeenEvents.Count(id => id.StartsWith("JARVIS_S18_FINAL", StringComparison.Ordinal)) == finalLines.Length
                 && ending.SeenEvents.Contains("JARVIS_S18_FINAL"), "Final, inventario y narración guardados en SQL");
             Click(form, "VOLVER AL MENÚ");
+            Require(FindButton(form, "NUEVA PARTIDA") is not null, "Regreso al menú principal");
             LoadSavedGame("MISIÓN COMPLETADA");
             Require(HasText(form, "No estamos solos. Y nunca lo estuvimos."), "El guardado final restaura el desenlace");
 

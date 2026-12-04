@@ -306,6 +306,51 @@
     "voz_pendiente": true
   },
   {
+    "id": "JARVIS_S18_FINAL_REGISTROS",
+    "fase": 3,
+    "sala": 18,
+    "disparador": "evento_final_registros",
+    "texto": "Cadete, he recuperado los últimos registros del NÚCLEO ZERO.",
+    "bloqueante": true,
+    "voz_pendiente": true
+  },
+  {
+    "id": "JARVIS_S18_FINAL_TRIPULACION",
+    "fase": 3,
+    "sala": 18,
+    "disparador": "evento_final_tripulacion",
+    "texto": "Los sensores confirman que la tripulación ya no se encuentra a bordo de la IRIS.",
+    "bloqueante": true,
+    "voz_pendiente": true
+  },
+  {
+    "id": "JARVIS_S18_FINAL_ANOMALIA",
+    "fase": 3,
+    "sala": 18,
+    "disparador": "evento_final_anomalia",
+    "texto": "Durante el último experimento se produjo una anomalía espacial. Las señales vitales desaparecieron simultáneamente.",
+    "bloqueante": true,
+    "voz_pendiente": true
+  },
+  {
+    "id": "JARVIS_S18_FINAL_TRASLADO",
+    "fase": 3,
+    "sala": 18,
+    "disparador": "evento_final_traslado",
+    "texto": "Todo indica que fueron trasladados a una ubicación desconocida. No puedo determinar su destino ni confirmar su estado actual.",
+    "bloqueante": true,
+    "voz_pendiente": true
+  },
+  {
+    "id": "JARVIS_S18_FINAL_SENAL",
+    "fase": 3,
+    "sala": 18,
+    "disparador": "evento_final_senal",
+    "texto": "Sin embargo, la señal que provocó el incidente continúa activa.",
+    "bloqueante": true,
+    "voz_pendiente": true
+  },
+  {
     "id": "JARVIS_S18_FINAL",
     "fase": 3,
     "sala": 18,
