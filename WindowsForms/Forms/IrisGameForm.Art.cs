@@ -255,19 +255,87 @@ public sealed partial class IrisGameForm
         for (int i = 1; i < 74; i++)
             g.FillEllipse(stars, rect.Width * (i * 43 % 101) / 101f, rect.Height * (i * 67 % 103) / 103f, 2, 2);
 
-        float w = rect.Width;
-        float h = rect.Height;
-        using var hull = new SolidBrush(Color.FromArgb(29, 59, 81));
-        using var edge = new Pen(Cyan, 2);
-        PointF[] ship =
-        [
-            new(w * .13f, h * .58f), new(w * .35f, h * .44f), new(w * .79f, h * .37f),
-            new(w * .88f, h * .48f), new(w * .70f, h * .58f), new(w * .33f, h * .64f)
-        ];
-        g.FillPolygon(hull, ship);
-        g.DrawPolygon(edge, ship);
-        g.DrawLine(edge, w * .35f, h * .51f, w * .75f, h * .46f);
-        DrawOrb(g, w * .79f, h * .52f, Math.Min(w, h) * .15f);
+        var state = g.Save();
+        float scale = Math.Min(rect.Width * .94f / 1000, rect.Height * .88f / 480);
+        g.TranslateTransform(rect.Width / 2f, rect.Height / 2f);
+        g.ScaleTransform(scale, scale);
+        g.TranslateTransform(-962, -604);
+
+        using var deck = new SolidBrush(Color.FromArgb(17, 51, 72));
+        using var flank = new SolidBrush(Color.FromArgb(10, 34, 52));
+        using var recess = new SolidBrush(Color.FromArgb(7, 23, 38));
+        using var rim = new SolidBrush(Color.FromArgb(24, 66, 89));
+        using var light = new SolidBrush(Color.FromArgb(40, 216, 240));
+        using var glass = new SolidBrush(Color.FromArgb(24, 175, 205));
+        using var reflection = new SolidBrush(Color.FromArgb(112, 231, 247));
+        using var edge = new Pen(Cyan, 2.7f) { LineJoin = LineJoin.Round };
+        using var seam = new Pen(Color.FromArgb(52, 139, 166), 1.5f);
+
+        Plate(flank, [new(640, 639), new(681, 595), new(873, 528), new(873, 500),
+            new(993, 485), new(1047, 458), new(1047, 408), new(1194, 386), new(1211, 436),
+            new(1110, 544), new(737, 690)]);
+        Plate(deck, [new(874, 500), new(884, 489), new(953, 465), new(993, 485), new(924, 511)]);
+        Plate(deck, [new(1047, 408), new(1057, 398), new(1153, 365), new(1194, 386), new(1099, 421)]);
+        Plate(recess, [new(1102, 386), new(1137, 373), new(1154, 380), new(1117, 394)], seam);
+        DrawOrb(g, 939, 474, 55);
+
+        Plate(flank, [new(462, 792), new(501, 807), new(1347, 483), new(1406, 521),
+            new(1394, 574), new(1272, 660), new(768, 824), new(752, 820), new(662, 840),
+            new(595, 818), new(502, 844), new(462, 824)]);
+        Plate(deck, [new(462, 792), new(592, 660), new(1154, 453), new(1268, 406),
+            new(1416, 412), new(1459, 438), new(1439, 480), new(1352, 517),
+            new(555, 782), new(501, 811)]);
+        g.DrawLine(edge, 501, 811, 502, 844);
+        Plate(recess, [new(530, 747), new(616, 660), new(771, 605), new(842, 639),
+            new(736, 676), new(692, 728), new(565, 767)], edge);
+        Plate(glass, [new(538, 741), new(621, 663), new(660, 679), new(712, 679),
+            new(679, 721), new(572, 756)]);
+        g.FillPolygon(reflection, [new(545, 735), new(621, 667), new(655, 681), new(625, 698), new(573, 749)]);
+        Plate(deck, [new(898, 587), new(911, 575), new(1062, 522), new(1098, 522),
+            new(1130, 538), new(1132, 550), new(1118, 564), new(966, 618), new(924, 619), new(897, 605)], seam);
+
+        g.FillEllipse(flank, 1177, 379, 282, 209);
+        g.DrawArc(edge, 1177, 379, 282, 209, 0, 180);
+        Plate(light, [new(1382, 511), new(1422, 493), new(1455, 469), new(1451, 490),
+            new(1424, 513), new(1382, 532)], seam);
+        g.FillEllipse(rim, 1177, 371, 267, 109);
+        g.DrawEllipse(edge, 1177, 371, 267, 109);
+        g.FillEllipse(flank, 1205, 380, 205, 83);
+        g.FillEllipse(deck, 1218, 374, 177, 67);
+        g.DrawEllipse(edge, 1218, 374, 177, 67);
+        g.FillEllipse(light, 1259, 374, 94, 46);
+        g.FillEllipse(reflection, 1275, 379, 24, 10);
+
+        Plate(flank, [new(1191, 611), new(1250, 625), new(1402, 577), new(1402, 643),
+            new(1250, 700), new(1191, 673)]);
+        Plate(deck, [new(1191, 611), new(1201, 600), new(1340, 550), new(1391, 573),
+            new(1402, 587), new(1250, 627)]);
+        g.DrawLine(edge, 1250, 627, 1250, 700);
+        Plate(recess, [new(1285, 574), new(1310, 565), new(1329, 574), new(1303, 584)], seam);
+        Plate(light, [new(1273, 645), new(1377, 605), new(1377, 625), new(1273, 665)], seam);
+
+        Plate(deck, [new(900, 769), new(1080, 705), new(1096, 712), new(1111, 730),
+            new(1113, 749), new(1106, 766), new(921, 838)]);
+        g.DrawLine(seam, 918, 796, 1105, 727);
+        g.FillEllipse(flank, 880, 768, 57, 74);
+        g.DrawEllipse(edge, 880, 768, 57, 74);
+        g.FillEllipse(light, 891, 787, 29, 39);
+        g.FillEllipse(reflection, 897, 794, 11, 16);
+        Viewports(663, 787);
+        Viewports(985, 689);
+        g.Restore(state);
+
+        void Plate(Brush fill, PointF[] points, Pen? outline = null)
+        {
+            g.FillPolygon(fill, points);
+            g.DrawPolygon(outline ?? edge, points);
+        }
+
+        void Viewports(float x, float y)
+        {
+            for (int i = 0; i < 3; i++, x += 42, y -= 14)
+                Plate(light, [new(x, y), new(x + 34, y - 11), new(x + 34, y + 2), new(x, y + 13)], seam);
+        }
     }
 
     private static void PaintHolographicFrame(object? sender, PaintEventArgs e)
