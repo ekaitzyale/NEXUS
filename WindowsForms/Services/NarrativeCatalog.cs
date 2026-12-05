@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text.Json;
 
 namespace WindowsForms;
@@ -36,13 +35,4 @@ internal sealed class NarrativeCatalog
 
     private static string Text(JsonElement node, string name) => node.GetProperty(name).GetString()!;
     private static int Number(JsonElement node, string name) => node.GetProperty(name).GetInt32();
-}
-
-internal sealed class AudioManager
-{
-    public int Music { get; set; } = 70;
-    public int Effects { get; set; } = 90;
-    public int Voice { get; set; } = 100;
-
-    public void QueueVoice(string eventId) => Trace.TraceInformation("JARVIS: {0}", eventId);
 }

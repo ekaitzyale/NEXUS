@@ -197,6 +197,7 @@ public sealed partial class IrisGameForm : Form
 
     private void MainMenu()
     {
+        audio.PlayMenuMusic();
         session = null;
         savedSession = null;
         combat = null;
@@ -238,6 +239,7 @@ public sealed partial class IrisGameForm : Form
     {
         var newGame = new GameSession { Id = Guid.NewGuid(), Name = name };
         if (!await SaveSession(newGame, create: true)) return;
+        audio.StopMenuMusic();
         session = newGame;
         completionSaved = false;
         PhaseSelect();
@@ -298,6 +300,7 @@ public sealed partial class IrisGameForm : Form
     {
         GameSession? loaded = null;
         if (!await Database(async () => loaded = await saves.LoadAsync(id))) return;
+        audio.StopMenuMusic();
         session = loaded;
         savedSession = JsonSerializer.Serialize(Session);
         completionSaved = Session.PhaseComplete;
@@ -526,7 +529,11 @@ public sealed partial class IrisGameForm : Form
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) loading.Dispose();
+        if (disposing)
+        {
+            audio.Dispose();
+            loading.Dispose();
+        }
         base.Dispose(disposing);
     }
 

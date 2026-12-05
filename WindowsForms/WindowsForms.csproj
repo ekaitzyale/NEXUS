@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
+    <None Update="Assets/Audio/Music/menu_theme.mp3" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="../pacot_codex/02_Narrativa/*.json" LogicalName="Narrativa.%(Filename)%(Extension)" Link="Resources/Narrative/%(Filename)%(Extension)" />
     <Compile Remove="obj/**/*.cs" />
     <InternalsVisibleTo Include="Nexus.Phase0.Checks" />
