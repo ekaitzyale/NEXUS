@@ -48,6 +48,7 @@ public sealed partial class IrisGameForm : Form
         AutoScaleMode = AutoScaleMode.Dpi;
         KeyPreview = true;
         Controls.Add(root);
+        audio.Apply(AudioPreferences.Load(AudioPreferences.LocalPath));
         FormClosing += (_, e) =>
         {
             if (exiting || e.CloseReason != CloseReason.UserClosing) return;
@@ -124,7 +125,7 @@ public sealed partial class IrisGameForm : Form
         Font = new Font("Segoe UI", size, size >= 17 ? FontStyle.Bold : FontStyle.Regular)
     };
 
-    private static Button Button(string title, Action action, int width = 245, Color? accent = null)
+    private static Button Button(string title, Action? action = null, int width = 245, Color? accent = null)
     {
         var button = new Button
         {
@@ -134,9 +135,12 @@ public sealed partial class IrisGameForm : Form
         };
         button.FlatAppearance.BorderColor = accent ?? Cyan;
         button.FlatAppearance.MouseOverBackColor = Color.FromArgb(19, 67, 87);
-        button.Click += (_, _) => action();
+        if (action is not null) button.Click += (_, _) => action();
         return button;
     }
+
+    private Button MenuButton(string title, Action action, int width = 245, Color? accent = null) =>
+        Button(title, () => { audio.PlayEffect("button_click"); action(); }, width, accent);
 
     private static FlowLayoutPanel Stack(Control parent)
     {
@@ -200,7 +204,7 @@ public sealed partial class IrisGameForm : Form
 
     private void MainMenu()
     {
-        audio.SilenceDialogue();
+        audio.StopVoice();
         audio.SetMusic(MusicContext.Menu);
         session = null;
         savedSession = null;
@@ -215,19 +219,14 @@ public sealed partial class IrisGameForm : Form
         split.Controls.Add(rail, 0, 0);
         var menu = Stack(rail);
         var labels = catalog.Labels("MENU_PRINCIPAL");
-        AddMenuButton(labels[0], Identify);
-        AddMenuButton(labels[1], () => _ = LoadScreen());
-        AddMenuButton(labels[2], () => Settings(MainMenu));
-        AddMenuButton(labels[3], ConfirmExit);
+        menu.Controls.Add(MenuButton(labels[0], Identify));
+        menu.Controls.Add(MenuButton(labels[1], () => _ = LoadScreen()));
+        menu.Controls.Add(MenuButton(labels[2], () => Settings(MainMenu)));
+        menu.Controls.Add(MenuButton(labels[3], ConfirmExit));
         var art = new ArtPanel { Dock = DockStyle.Fill };
         art.Paint += PaintShip;
         split.Controls.Add(art, 1, 0);
 
-        void AddMenuButton(string label, Action action) => menu.Controls.Add(Button(label, () =>
-        {
-            audio.PlayEffect("button_click");
-            action();
-        }));
     }
 
     private void Identify()
@@ -236,12 +235,12 @@ public sealed partial class IrisGameForm : Form
         var column = Stack(Page(labels[0], labels[1]));
         var name = new TextBox { Width = 360, MaxLength = 60, BackColor = Surface, ForeColor = Color.White };
         column.Controls.Add(name);
-        var confirm = Button(labels[2], () => _ = CreateGame(name.Text.Trim()));
+        var confirm = MenuButton(labels[2], () => _ = CreateGame(name.Text.Trim()));
         confirm.Enabled = false;
         name.TextChanged += (_, _) => confirm.Enabled = !string.IsNullOrWhiteSpace(name.Text);
         name.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { confirm.PerformClick(); e.SuppressKeyPress = true; } };
         column.Controls.Add(confirm);
-        column.Controls.Add(Button(labels[3], MainMenu));
+        column.Controls.Add(MenuButton(labels[3], MainMenu));
         name.Focus();
     }
 
@@ -249,7 +248,7 @@ public sealed partial class IrisGameForm : Form
     {
         var newGame = new GameSession { Id = Guid.NewGuid(), Name = name };
         if (!await SaveSession(newGame, create: true)) return;
-        audio.SilenceDialogue();
+        audio.StopVoice();
         audio.SetMusic(MusicContext.None);
         session = newGame;
         completionSaved = false;
@@ -270,7 +269,7 @@ public sealed partial class IrisGameForm : Form
             var title = Caption($"FASE {i}\n{PhaseNames[i]}", 16, unlocked ? Cyan : Muted);
             title.Dock = DockStyle.Fill;
             card.Controls.Add(title);
-            var start = Button(unlocked ? labels[2] : labels[1], () =>
+            var start = MenuButton(unlocked ? labels[2] : labels[1], () =>
             {
                 if (phase == 0 || Session.StartNextPhase(phase)) StartPhase();
             });
@@ -281,7 +280,7 @@ public sealed partial class IrisGameForm : Form
         }
 
         var bar = Bar(page);
-        bar.Controls.Add(Button(labels[3], MainMenu));
+        bar.Controls.Add(MenuButton(labels[3], MainMenu));
         page.Controls.Add(cards);
         bar.SendToBack();
     }
@@ -295,14 +294,14 @@ public sealed partial class IrisGameForm : Form
         var list = new ListBox { Dock = DockStyle.Fill, BackColor = Surface, ForeColor = Color.White };
         foreach (var entry in entries) list.Items.Add(entry);
         var bar = Bar(page);
-        var load = Button(labels[1], () => { if (list.SelectedItem is SavedGame entry) _ = Resume(entry.Id); }, 145);
-        var delete = Button(labels[2], () => { if (list.SelectedItem is SavedGame entry) _ = DeleteSave(entry); }, 145, Red);
+        var load = MenuButton(labels[1], () => { if (list.SelectedItem is SavedGame entry) _ = Resume(entry.Id); }, 145);
+        var delete = MenuButton(labels[2], () => { if (list.SelectedItem is SavedGame entry) _ = DeleteSave(entry); }, 145, Red);
         load.Enabled = delete.Enabled = false;
         list.SelectedIndexChanged += (_, _) => load.Enabled = delete.Enabled = list.SelectedItem is SavedGame;
         list.DoubleClick += (_, _) => load.PerformClick();
         bar.Controls.Add(load);
         bar.Controls.Add(delete);
-        bar.Controls.Add(Button(labels[3], MainMenu, 145));
+        bar.Controls.Add(MenuButton(labels[3], MainMenu, 145));
         page.Controls.Add(list);
         bar.SendToBack();
     }
@@ -311,7 +310,7 @@ public sealed partial class IrisGameForm : Form
     {
         GameSession? loaded = null;
         if (!await Database(async () => loaded = await saves.LoadAsync(id))) return;
-        audio.SilenceDialogue();
+        audio.StopVoice();
         session = loaded;
         savedSession = JsonSerializer.Serialize(Session);
         completionSaved = Session.PhaseComplete;
@@ -382,11 +381,11 @@ public sealed partial class IrisGameForm : Form
         var voice = Volume(labels[3], audio.Voice);
         var fullscreen = new CheckBox { Text = "PANTALLA COMPLETA", AutoSize = true, Checked = FormBorderStyle == FormBorderStyle.None };
         column.Controls.Add(fullscreen);
-        column.Controls.Add(Button(labels[4], () =>
+        column.Controls.Add(MenuButton(labels[4], () =>
         {
-            audio.Music = music.Value;
-            audio.Effects = effects.Value;
-            audio.Voice = voice.Value;
+            var preferences = new AudioPreferences(music.Value, effects.Value, voice.Value);
+            audio.Apply(preferences);
+            preferences.Save(AudioPreferences.LocalPath);
             if (fullscreen.Checked != (FormBorderStyle == FormBorderStyle.None))
             {
                 WindowState = FormWindowState.Normal;
@@ -396,7 +395,7 @@ public sealed partial class IrisGameForm : Form
 
             back();
         }));
-        column.Controls.Add(Button(labels[5], back));
+        column.Controls.Add(MenuButton(labels[5], back));
     }
 
     private void ConfirmExit()
@@ -515,11 +514,11 @@ public sealed partial class IrisGameForm : Form
         if (!completionSaved) _ = SaveCompletion(() => next.Enabled = true);
     }
 
-    private async Task SaveCompletion(Action next)
+    private async Task SaveCompletion(Action? next = null)
     {
         if (!await SaveSession(Session)) return;
         completionSaved = true;
-        next();
+        next?.Invoke();
     }
 
     private void MissionCompleteScreen()
@@ -538,7 +537,7 @@ public sealed partial class IrisGameForm : Form
             else _ = SaveCompletion(MainMenu);
         }));
         bar.SendToBack();
-        if (!completionSaved) _ = SaveCompletion(() => { });
+        if (!completionSaved) _ = SaveCompletion();
     }
 
     protected override void Dispose(bool disposing)

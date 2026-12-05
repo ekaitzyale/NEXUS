@@ -80,7 +80,7 @@ public sealed partial class IrisGameForm
             if (entries.SelectedItem is InventoryEntry { Document: { } document }) OpenDocument(document, dialog);
         }, 175);
         detailBar.Controls.Add(read);
-        var use = Button("USAR", () => { }, 175);
+        var use = Button("USAR", width: 175);
         use.Click += (_, _) =>
         {
             if (board is null || combat is not null || !Session.UseExplorationKit()) return;
@@ -124,16 +124,15 @@ public sealed partial class IrisGameForm
 
     private void OpenDocument(TerminalDocument document, IWin32Window? owner = null)
     {
-        audio.SilenceDialogue();
-        audio.SetMusic(MusicContext.Exploration);
-        using var dialog = Hologram(document.Title, document.Text, "CERRAR", $"{document.Origin}   /   {document.Date}");
+        audio.BeginDocument();
         try
         {
+            using var dialog = Hologram(document.Title, document.Text, "CERRAR", $"{document.Origin}   /   {document.Date}");
             dialog.ShowDialog(owner ?? this);
         }
         finally
         {
-            if (combat is not null) SetCombatMusic();
+            audio.EndDocument();
         }
     }
 

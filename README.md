@@ -56,7 +56,11 @@ El proyecto original de consola sigue disponible en `Nexus.csproj` y mantiene su
 - Hay un botiquín en Centro de Control y otro en Generador B. El robot común de Generador A está fuera del paso principal. En la sala 17, vence a **GUARDIÁN-01** para acceder al Núcleo Central.
 - Interactúa con el equipo del Núcleo Central para completar la misión. El juego guarda el desenlace y lo vuelve a mostrar al cargar esa partida.
 
-La voz, la música, los efectos y el pulido visual están pendientes.
+## Audio
+
+La edición Windows Forms incluye cinco pistas musicales, tres efectos y 38 voces de JARVIS. Los dos últimos diálogos se muestran en texto. Los documentos se leen con música de exploración. Los niveles de **MÚSICA**, **EFECTOS** y **VOZ DE JARVIS** se conservan al seleccionar **APLICAR** en configuración.
+
+Consulta la [guía de audio](docs/AUDIO.md) para conocer la estructura, el manejo de errores y las comprobaciones de reproducción.
 
 ## Verificación de la campaña
 
@@ -65,7 +69,7 @@ dotnet build Nexus.slnx
 dotnet run --project tests/Phase0/Nexus.Phase0.Checks.csproj
 ```
 
-La solución incluye el ejecutor de pruebas. Sin `NEXUS_TEST_SQL_CONNECTION`, se verifican las reglas de combate, los recursos narrativos y 20 circuitos generados. Para ejecutar también las pruebas SQL y el recorrido WinForms de las salas 01–18, usa una base exclusiva recién creada. El nombre debe empezar por `NexusIrisTest_` y terminar en un identificador alfanumérico. El ejecutor rechaza `NexusIris` y otras conexiones no autorizadas antes de conectarse.
+La solución incluye el ejecutor de pruebas. Sin `NEXUS_TEST_SQL_CONNECTION`, se verifican las reglas de combate, los recursos narrativos, el audio simulado y 20 circuitos generados. Para ejecutar también las pruebas SQL y el recorrido WinForms de las salas 01–18, usa una base exclusiva recién creada. El nombre debe empezar por `NexusIrisTest_` y terminar en un identificador alfanumérico. El ejecutor rechaza `NexusIris` y otras conexiones no autorizadas antes de conectarse.
 
 Ejemplo en PowerShell con SQL Server Express local, autenticación integrada y `sqlcmd`:
 
@@ -92,4 +96,4 @@ La suite crea y elimina sus propias partidas. Puedes eliminar la base temporal q
 - [Arquitectura y estructura del repositorio](docs/ARQUITECTURA.md)
 - [Guía de estudio para el examen de Programación](docs/examen/GUIA_ESTUDIO.md)
 
-La rama `refactor/organizacion-visualstudio` reúne el proyecto original de consola, el juego Windows Forms y las pruebas en una misma solución.
+La rama `feature/audio-system` contiene la implementación de audio. La solución reúne el proyecto original de consola, el juego Windows Forms y las pruebas.

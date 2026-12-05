@@ -6,7 +6,7 @@
     "disparador": "primer_inicio_tras_carga_100",
     "texto": "Conexión establecida.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_F0_INICIO",
@@ -15,7 +15,7 @@
     "disparador": "entrada_fase_0",
     "texto": "Cadete, bienvenido a la IRIS. Hace treinta días perdimos toda comunicación con esta nave. Mi función es ayudarte a recuperar el control y descubrir qué ocurrió. Comenzaremos por el sector de mantenimiento.",
     "bloqueante": true,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_F1_INICIO",
@@ -24,7 +24,7 @@
     "disparador": "entrada_fase_1",
     "texto": "Cadete, hemos recuperado el acceso principal, pero la señal de la IRIS sigue interrumpida. Investiga el corredor central y busca el origen de la última comunicación.",
     "bloqueante": true,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_F2_INICIO",
@@ -33,7 +33,7 @@
     "disparador": "entrada_fase_2",
     "texto": "Los registros recuperados indican que el Protocolo IRIS restringió sectores de investigación. El chip permite entrar en Seguridad. Debemos descubrir qué sucedió sin comprometer los sistemas de la nave.",
     "bloqueante": true,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_F3_INICIO",
@@ -42,7 +42,7 @@
     "disparador": "entrada_fase_3",
     "texto": "Los sistemas de control confirman que el NÚCLEO ZERO sigue activo. Para llegar hasta él debemos recuperar el Centro de Control, desactivar ambos generadores y atravesar la cámara de seguridad. Mantente alerta.",
     "bloqueante": true,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S01_KIT",
@@ -51,7 +51,7 @@
     "disparador": "evento_kit",
     "texto": "He detectado un botiquín. Recógelo; podría ser necesario más adelante.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S01_SALIDA",
@@ -60,7 +60,7 @@
     "disparador": "evento_salida",
     "texto": "El sector está asegurado. Dirígete al área de entrenamiento.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S02_ENEMIGO",
@@ -69,7 +69,7 @@
     "disparador": "evento_enemigo",
     "texto": "Un robot de seguridad bloquea el paso. Acércate y selecciona ENFRENTAR cuando estés listo.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S02_PA",
@@ -78,7 +78,7 @@
     "disparador": "evento_pa",
     "texto": "Dispones de tres puntos de acción por turno. Atacar, defender y reservar consumen uno.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S02_CARGA",
@@ -87,7 +87,7 @@
     "disparador": "evento_carga",
     "texto": "Puedes asignar una carga de JARVIS para obtener un punto de acción adicional. Confirma cuántas deseas utilizar.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S02_VICTORIA",
@@ -96,7 +96,7 @@
     "disparador": "evento_victoria",
     "texto": "Amenaza neutralizada. Tus recursos se conservarán para los siguientes encuentros.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S03_CIRCUITO",
@@ -105,7 +105,7 @@
     "disparador": "evento_circuito",
     "texto": "El acceso está desconectado. Gira los segmentos hasta conectar la entrada verde con la salida naranja.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S03_FIN",
@@ -114,7 +114,7 @@
     "disparador": "evento_fin",
     "texto": "Acceso principal restablecido. La exploración de la IRIS puede comenzar.",
     "bloqueante": true,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S04_ENTRADA",
@@ -123,7 +123,7 @@
     "disparador": "evento_entrada",
     "texto": "El corredor está desierto. No tenemos una respuesta de la tripulación.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S04_REGISTRO",
@@ -132,7 +132,7 @@
     "disparador": "evento_registro",
     "texto": "Hay un terminal activo. Puedes consultar sus registros directamente.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S05_ENTRADA",
@@ -141,7 +141,7 @@
     "disparador": "evento_entrada",
     "texto": "La enfermería conserva energía auxiliar. Busca suministros y registros de atención.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S06_CIRCUITO",
@@ -150,7 +150,7 @@
     "disparador": "evento_circuito",
     "texto": "La distribución eléctrica está fragmentada. Reconecta el circuito para continuar.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S07_CHIP",
@@ -159,7 +159,7 @@
     "disparador": "evento_chip",
     "texto": "He localizado un chip de autorización. Será necesario para acceder al sector de Seguridad.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S07_FIN",
@@ -168,7 +168,7 @@
     "disparador": "evento_fin",
     "texto": "El chip es compatible. Ya podemos investigar el Protocolo IRIS.",
     "bloqueante": true,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S08_ACCESO",
@@ -177,7 +177,7 @@
     "disparador": "evento_acceso",
     "texto": "Autorización aceptada. Detecto dos unidades de seguridad en esta sala.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S09_SUMINISTROS",
@@ -186,7 +186,7 @@
     "disparador": "evento_suministros",
     "texto": "Los suministros del depósito siguen disponibles. Revisa el área antes de avanzar.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S10_CIRCUITO",
@@ -195,7 +195,7 @@
     "disparador": "evento_circuito",
     "texto": "El laboratorio requiere una conexión manual. Mantén la ruta entre los puntos de entrada y salida.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S11_ALERTA",
@@ -204,7 +204,7 @@
     "disparador": "evento_alerta",
     "texto": "Tres unidades hostiles protegen el laboratorio. Planifica el uso de tus puntos de acción.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S12_ARCHIVOS",
@@ -213,7 +213,7 @@
     "disparador": "evento_archivos",
     "texto": "Este archivo contiene registros científicos. Léelos para comprender la investigación.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S13_REVELACION",
@@ -222,7 +222,7 @@
     "disparador": "evento_revelacion",
     "texto": "Los registros señalan al NÚCLEO ZERO como origen de la anomalía. La inteligencia de la nave activó medidas de contención para impedir su propagación.",
     "bloqueante": true,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S13_FIN",
@@ -231,7 +231,7 @@
     "disparador": "evento_fin",
     "texto": "Tenemos una ruta al Centro de Control. La transmisión final podría seguir almacenada allí.",
     "bloqueante": true,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S14_CIRCUITO",
@@ -240,7 +240,7 @@
     "disparador": "evento_circuito",
     "texto": "Primero debemos restablecer el circuito del Centro de Control. Después podremos intervenir los generadores.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S15_GENERADOR",
@@ -249,7 +249,7 @@
     "disparador": "evento_generador",
     "texto": "Generador A localizado. Desactívalo antes de avanzar.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S15_OK",
@@ -258,7 +258,7 @@
     "disparador": "evento_ok",
     "texto": "Generador A desactivado. Continúa al Generador B.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S16_GENERADOR",
@@ -267,7 +267,7 @@
     "disparador": "evento_generador",
     "texto": "El segundo generador mantiene el bloqueo del núcleo. Debemos desactivarlo.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S16_OK",
@@ -276,7 +276,7 @@
     "disparador": "evento_ok",
     "texto": "Generador B desactivado. La cámara del guardián ya es accesible.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S17_JEFE",
@@ -285,7 +285,7 @@
     "disparador": "evento_jefe",
     "texto": "GUARDIÁN-01 confirmado. Esta unidad protege el último acceso. No podremos llegar al núcleo sin neutralizarla.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S17_OK",
@@ -294,7 +294,7 @@
     "disparador": "evento_ok",
     "texto": "GUARDIÁN-01 neutralizado. El acceso al núcleo está libre.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S18_NUCLEO",
@@ -303,7 +303,7 @@
     "disparador": "evento_nucleo",
     "texto": "El NÚCLEO ZERO conserva la última transmisión. Estoy recuperando el registro final.",
     "bloqueante": false,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S18_FINAL_REGISTROS",
@@ -312,7 +312,7 @@
     "disparador": "evento_final_registros",
     "texto": "Cadete, he recuperado los últimos registros del NÚCLEO ZERO.",
     "bloqueante": true,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S18_FINAL_TRIPULACION",
@@ -321,7 +321,7 @@
     "disparador": "evento_final_tripulacion",
     "texto": "Los sensores confirman que la tripulación ya no se encuentra a bordo de la IRIS.",
     "bloqueante": true,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S18_FINAL_ANOMALIA",
@@ -330,7 +330,7 @@
     "disparador": "evento_final_anomalia",
     "texto": "Durante el último experimento se produjo una anomalía espacial. Las señales vitales desaparecieron simultáneamente.",
     "bloqueante": true,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S18_FINAL_TRASLADO",
@@ -339,7 +339,7 @@
     "disparador": "evento_final_traslado",
     "texto": "Todo indica que fueron trasladados a una ubicación desconocida. No puedo determinar su destino ni confirmar su estado actual.",
     "bloqueante": true,
-    "voz_pendiente": true
+    "voz_pendiente": false
   },
   {
     "id": "JARVIS_S18_FINAL_SENAL",

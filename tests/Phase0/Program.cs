@@ -9,7 +9,7 @@ using WindowsForms;
 internal static class Program
 {
     [STAThread]
-    private static int Main()
+    private static int Main(string[] args)
     {
         string? connection = Environment.GetEnvironmentVariable("NEXUS_TEST_SQL_CONNECTION");
         if (!string.IsNullOrWhiteSpace(connection) && !IsIsolatedTestConnection(connection))
@@ -23,6 +23,8 @@ internal static class Program
         Application.SetCompatibleTextRenderingDefault(false);
         Trace.Listeners.Add(new TextWriterTraceListener(Console.Out));
         Trace.AutoFlush = true;
+        AudioChecks.Run();
+        if (args.Contains("--audio-real")) AudioChecks.CheckPlayback();
         CheckCombat();
         CheckExplorationKits();
         CheckPaLimit();

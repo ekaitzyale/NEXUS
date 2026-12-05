@@ -284,8 +284,8 @@ public sealed partial class IrisGameForm
         dialog.Controls.Add(adjust);
         adjust.BringToFront();
         int amount = 0;
-        var plus = Button("+", () => { }, 104);
-        var minus = Button("−", () => { }, 104);
+        var plus = Button("+", width: 104);
+        var minus = Button("−", width: 104);
         var confirm = Button(labels[5], () => dialog.DialogResult = DialogResult.OK, 145);
         var cancel = Button(labels[6], () => dialog.DialogResult = DialogResult.Cancel, 145);
         adjust.Controls.Add(minus);
@@ -396,7 +396,8 @@ public sealed partial class IrisGameForm
         AutoScaleMode = AutoScaleMode.Dpi
     };
 
-    private static Form Hologram(string title, string text, string close, string? metadata = null, bool portrait = false)
+    private static Form Hologram(string title, string text, string close, string? metadata = null, bool portrait = false,
+        Action? onAccept = null)
     {
         var dialog = Dialog(title, new Size(portrait ? 735 : 650, 375));
         var frame = new Panel { Dock = DockStyle.Fill, BorderStyle = BorderStyle.FixedSingle, BackColor = Background, Padding = new Padding(12) };
@@ -409,7 +410,11 @@ public sealed partial class IrisGameForm
             BackColor = Background, ForeColor = Color.White, Font = new Font("Segoe UI", 13), Text = text, TabStop = false
         };
         var bar = Bar(frame);
-        var button = Button(close, () => dialog.DialogResult = DialogResult.OK, 170);
+        var button = Button(close, () =>
+        {
+            onAccept?.Invoke();
+            dialog.DialogResult = DialogResult.OK;
+        }, 170);
         bar.Controls.Add(button);
         dialog.AcceptButton = button;
         var main = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 8, 12, 8) };
@@ -444,10 +449,10 @@ public sealed partial class IrisGameForm
 
     private bool Confirm(string title, string text, string action)
     {
-        using var dialog = Hologram(title, text, action);
+        using var dialog = Hologram(title, text, action, onAccept: () => audio.PlayEffect("button_click"));
         var frame = dialog.Controls[0];
         var bar = frame.Controls.OfType<FlowLayoutPanel>().Single();
-        var cancel = Button("CANCELAR", () => dialog.DialogResult = DialogResult.Cancel, 160);
+        var cancel = MenuButton("CANCELAR", () => dialog.DialogResult = DialogResult.Cancel, 160);
         bar.Controls.Add(cancel);
         dialog.CancelButton = cancel;
         dialog.ActiveControl = cancel;
