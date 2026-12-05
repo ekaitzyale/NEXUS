@@ -9,11 +9,12 @@ public sealed partial class IrisGameForm
     {
         var line = catalog.Line(Session.Phase, room, trigger);
         if (Session.SeenEvents.Contains(line.Id) || Session.PendingEvents.Contains(line.Id)) return;
-        audio.QueueVoice(line.Id);
+        audio.QueueVoice(line.Id, interrupt: line.Blocking);
         if (line.Blocking)
         {
             using var dialog = Hologram("JARVIS", line.Text, "CONTINUAR", portrait: true);
             dialog.ShowDialog(this);
+            audio.StopVoice();
             Session.SeenEvents.Add(line.Id);
         }
         else
@@ -42,6 +43,7 @@ public sealed partial class IrisGameForm
         var next = Button("CONTINUAR", () =>
         {
             var id = Session.PendingEvents[0];
+            audio.SkipVoice(id);
             Session.PendingEvents.RemoveAt(0);
             Session.SeenEvents.Add(id);
             refreshNarrative?.Invoke();
@@ -67,6 +69,7 @@ public sealed partial class IrisGameForm
 
     private void Explore()
     {
+        audio.SetMusic(MusicContext.Exploration);
         var definition = catalog.Room(Session.Room);
         var page = Page($"FASE {definition.Phase} · {PhaseNames[definition.Phase]}  /  SALA {definition.Number:00}", definition.Name);
         var footer = Bar(page);
@@ -169,6 +172,7 @@ public sealed partial class IrisGameForm
         }
         else if (Session.Room == 18 && Session.CompleteMission())
         {
+            audio.SetMusic(MusicContext.Ending);
             Speak(18, "evento_final_registros");
             Speak(18, "evento_final_tripulacion");
             Speak(18, "evento_final_anomalia");
@@ -183,6 +187,7 @@ public sealed partial class IrisGameForm
             if (!Session.CanExit) Notice("ACCESO BLOQUEADO", "Completa el objetivo de la sala.");
             else if (Session.Advance())
             {
+                audio.StopVoice();
                 Session.SeenEvents.UnionWith(Session.PendingEvents);
                 Session.PendingEvents.Clear();
                 if (Session.PhaseComplete)
@@ -203,6 +208,7 @@ public sealed partial class IrisGameForm
     {
         if (Session.AdjacentEnemy() is not { } enemy) return;
         combatEnemy = enemy;
+        SetCombatMusic();
         combat = new CombatTurn(Session.Hp, Session.Kits, Session.Charges, enemy.MaxHp, enemy.Damage);
         if (Session.RequiresTutorialCharge)
         {
@@ -223,6 +229,7 @@ public sealed partial class IrisGameForm
 
     private void CombatScreen()
     {
+        SetCombatMusic();
         var labels = catalog.Labels("COMBATE");
         var page = Page("COMBATE", $"{EnemyName}  /  TURNO {Encounter.Number}");
         var cards = new TableLayoutPanel { Dock = DockStyle.Top, Height = 170, ColumnCount = 2 };
@@ -308,6 +315,7 @@ public sealed partial class IrisGameForm
 
     private void CombatResultScreen(TurnResult result)
     {
+        SetCombatMusic();
         var labels = catalog.Labels("RESULTADO");
         var page = Page(labels[0], $"TURNO {Encounter.Number}");
         var body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2 };
@@ -362,6 +370,8 @@ public sealed partial class IrisGameForm
 
     private void Failure()
     {
+        audio.SilenceDialogue();
+        audio.SetMusic(MusicContext.None);
         combat = null;
         combatEnemy = null;
         var labels = catalog.Labels("GAME_OVER");
@@ -374,6 +384,9 @@ public sealed partial class IrisGameForm
         page.Controls.Add(art);
         bar.SendToBack();
     }
+
+    private void SetCombatMusic() =>
+        audio.SetMusic(combatEnemy?.Id == "guardian-01" ? MusicContext.Guardian : MusicContext.Combat);
 
     private static Form Dialog(string title, Size size) => new()
     {

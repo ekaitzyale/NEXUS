@@ -53,10 +53,11 @@ public sealed partial class IrisGameForm : Form
             if (exiting || e.CloseReason != CloseReason.UserClosing) return;
             e.Cancel = busy || !AskToExit();
         };
+        Shown += (_, _) => audio.PlayEffect("startup");
         Loading("PROTOCOLO IRIS", "INICIALIZANDO SISTEMAS", () =>
         {
-            audio.QueueVoice(catalog.Line(-1, 0, "primer_inicio_tras_carga_100").Id);
             MainMenu();
+            audio.QueueVoice(catalog.Line(-1, 0, "primer_inicio_tras_carga_100").Id);
         }, minimumDuration: TimeSpan.FromSeconds(5));
     }
 
@@ -85,7 +86,9 @@ public sealed partial class IrisGameForm : Form
         };
         if (movement.IsEmpty) return base.ProcessCmdKey(ref message, key);
         if (repeated) return true;
+        var previousPosition = Session.Position;
         Session.Move(movement.X, movement.Y);
+        if (Session.Position != previousPosition) audio.PlayFootstep();
         ObserveRoom();
         UpdateExploration();
         return true;
@@ -197,7 +200,8 @@ public sealed partial class IrisGameForm : Form
 
     private void MainMenu()
     {
-        audio.PlayMenuMusic();
+        audio.SilenceDialogue();
+        audio.SetMusic(MusicContext.Menu);
         session = null;
         savedSession = null;
         combat = null;
@@ -211,13 +215,19 @@ public sealed partial class IrisGameForm : Form
         split.Controls.Add(rail, 0, 0);
         var menu = Stack(rail);
         var labels = catalog.Labels("MENU_PRINCIPAL");
-        menu.Controls.Add(Button(labels[0], Identify));
-        menu.Controls.Add(Button(labels[1], () => _ = LoadScreen()));
-        menu.Controls.Add(Button(labels[2], () => Settings(MainMenu)));
-        menu.Controls.Add(Button(labels[3], ConfirmExit));
+        AddMenuButton(labels[0], Identify);
+        AddMenuButton(labels[1], () => _ = LoadScreen());
+        AddMenuButton(labels[2], () => Settings(MainMenu));
+        AddMenuButton(labels[3], ConfirmExit);
         var art = new ArtPanel { Dock = DockStyle.Fill };
         art.Paint += PaintShip;
         split.Controls.Add(art, 1, 0);
+
+        void AddMenuButton(string label, Action action) => menu.Controls.Add(Button(label, () =>
+        {
+            audio.PlayEffect("button_click");
+            action();
+        }));
     }
 
     private void Identify()
@@ -239,7 +249,8 @@ public sealed partial class IrisGameForm : Form
     {
         var newGame = new GameSession { Id = Guid.NewGuid(), Name = name };
         if (!await SaveSession(newGame, create: true)) return;
-        audio.StopMenuMusic();
+        audio.SilenceDialogue();
+        audio.SetMusic(MusicContext.None);
         session = newGame;
         completionSaved = false;
         PhaseSelect();
@@ -300,7 +311,7 @@ public sealed partial class IrisGameForm : Form
     {
         GameSession? loaded = null;
         if (!await Database(async () => loaded = await saves.LoadAsync(id))) return;
-        audio.StopMenuMusic();
+        audio.SilenceDialogue();
         session = loaded;
         savedSession = JsonSerializer.Serialize(Session);
         completionSaved = Session.PhaseComplete;
@@ -413,6 +424,7 @@ public sealed partial class IrisGameForm : Form
 
     private void StartPhase()
     {
+        audio.SetMusic(MusicContext.Exploration);
         completionSaved = false;
         Loading($"FASE {Session.Phase} · {PhaseNames[Session.Phase]}", "CARGANDO FASE", () =>
         {
@@ -487,6 +499,7 @@ public sealed partial class IrisGameForm : Form
 
     private void PhaseCompleteScreen()
     {
+        audio.SetMusic(MusicContext.Exploration);
         var labels = catalog.Labels("FINAL_FASE");
         var page = Page(labels[0], $"FASE {Session.Phase}  /  {PhaseNames[Session.Phase]}");
         var bar = Bar(page);
@@ -511,6 +524,7 @@ public sealed partial class IrisGameForm : Form
 
     private void MissionCompleteScreen()
     {
+        audio.SetMusic(MusicContext.Ending);
         var labels = catalog.Labels("FINAL_JUEGO");
         var page = Page(labels[0], labels[1], Color.Orange);
         var art = Portrait();

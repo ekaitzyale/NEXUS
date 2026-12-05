@@ -124,8 +124,17 @@ public sealed partial class IrisGameForm
 
     private void OpenDocument(TerminalDocument document, IWin32Window? owner = null)
     {
+        audio.SilenceDialogue();
+        audio.SetMusic(MusicContext.Exploration);
         using var dialog = Hologram(document.Title, document.Text, "CERRAR", $"{document.Origin}   /   {document.Date}");
-        dialog.ShowDialog(owner ?? this);
+        try
+        {
+            dialog.ShowDialog(owner ?? this);
+        }
+        finally
+        {
+            if (combat is not null) SetCombatMusic();
+        }
     }
 
     private sealed class InventoryDialog : Form
