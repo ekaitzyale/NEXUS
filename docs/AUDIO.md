@@ -1,12 +1,22 @@
 # Audio de NEXUS — PROTOCOLO IRIS
 
-Windows Forms usa `Windows.Media.Playback.MediaPlayer`. El destino es `net10.0-windows10.0.19041.0` y requiere los componentes multimedia de Windows. La compilación y la publicación conservan la estructura de `WindowsForms/Assets/Audio/` en la salida.
+NEXUS es un proyecto académico sin fines comerciales.
+
+Windows Forms usa `Windows.Media.Playback.MediaPlayer`. El destino es `net10.0-windows10.0.19041.0` y requiere los componentes multimedia de Windows para reproducir audio. La compilación de desarrollo copia `WindowsForms/Assets/Audio/` a la salida. El empaquetado de distribución omite los MP3 mientras se confirman sus permisos.
+
+## Créditos y condiciones de uso
+
+Las voces de JARVIS se generaron con ElevenLabs y las pistas musicales con Eleven Music. [ElevenLabs](https://elevenlabs.io/) · [Eleven Music](https://elevenlabs.io/music)
+
+Los recursos sonoros se rigen por sus propias condiciones de uso y no quedan cubiertos automáticamente por la licencia del código fuente. Los permisos para redistribuir los archivos MP3 siguen pendientes de confirmación.
+
+## Recursos
 
 | Carpeta | Archivos y uso |
 |---|---|
 | `Music/` | `menu_theme.mp3`, `exploration_theme.mp3`, `combat_theme.mp3` y `guardian_theme.mp3` se reproducen en bucle. `ending_theme.mp3` suena una vez al entrar en el desenlace. |
 | `SFX/` | `startup.mp3`, `button_click.mp3` y `footstep.mp3` comparten un canal. Los pasos solo se activan con movimientos válidos y tienen un intervalo mínimo. |
-| `JARVIS/` | Cada nombre coincide con un ID de [jarvis_dialogos.json](../pacot_codex/02_Narrativa/jarvis_dialogos.json). Los 38 audios disponibles tienen `voz_pendiente: false`. `JARVIS_S18_FINAL_SENAL` y `JARVIS_S18_FINAL` siguen en texto. |
+| `JARVIS/` | Cada nombre coincide con un ID de [jarvis_dialogos.json](../pacot_codex/02_Narrativa/jarvis_dialogos.json). Los 38 audios disponibles tienen `voz_pendiente: false`. `JARVIS_S18_FINAL_SENAL` y `JARVIS_S18_FINAL` permanecerán exclusivamente en texto por decisión definitiva del proyecto. |
 
 El cambio de contexto musical usa fundidos. Durante la lectura, el reproductor de combate queda pausado y silenciado, la exploración ocupa el canal audible y la voz y los efectos se detienen. Al cerrar el documento se reanuda la misma pista de combate desde su posición anterior. JARVIS usa una cola de una voz audible a la vez. Con la voz en cero se descartan la voz activa y la cola, y la música recupera su volumen.
 

@@ -11,7 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
     <None Update="Assets/Audio/Music/*.mp3;Assets/Audio/SFX/*.mp3;Assets/Audio/JARVIS/JARVIS_*.mp3"
-          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
     <None Update="Assets/Audio/JARVIS/*.mp3.mp3" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
     <EmbeddedResource Include="../pacot_codex/02_Narrativa/*.json" LogicalName="Narrativa.%(Filename)%(Extension)" Link="Resources/Narrative/%(Filename)%(Extension)" />
     <Compile Remove="obj/**/*.cs" />

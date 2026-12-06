@@ -2,6 +2,12 @@
 
 Juego de escritorio en C# con .NET 10, Windows Forms y SQL Server. La campaña consta de cuatro fases y 18 salas.
 
+NEXUS es un proyecto académico sin fines comerciales.
+
+## Candidata RC1 para evaluación
+
+La [guía de instalación de la RC1](docs/INSTALACION_RC1.md) explica cómo ejecutar el paquete portátil de Windows x64 con .NET 10 Desktop Runtime y SQL Server Express. El paquete candidato conserva los diálogos en pantalla y se distribuye sin MP3 mientras se confirman sus permisos. Para compilar el paquete desde el código y revisar las pruebas y las notas de publicación, consulta la [preparación de RC1](docs/RELEASE_RC1.md).
+
 ## Instalación en Windows
 
 1. Instala el SDK de .NET 10 y SQL Server. Para trabajar en Visual Studio, habilita la carga de trabajo **Desarrollo de escritorio de .NET** en una versión compatible con .NET 10.
@@ -58,7 +64,11 @@ El proyecto original de consola sigue disponible en `Nexus.csproj` y mantiene su
 
 ## Audio
 
-La edición Windows Forms incluye cinco pistas musicales, tres efectos y 38 voces de JARVIS. Los dos últimos diálogos se muestran en texto. Los documentos se leen con música de exploración. Los niveles de **MÚSICA**, **EFECTOS** y **VOZ DE JARVIS** se conservan al seleccionar **APLICAR** en configuración.
+La edición Windows Forms incluye cinco pistas musicales, tres efectos y 38 voces de JARVIS. Por decisión definitiva del proyecto, los dos últimos diálogos de JARVIS permanecerán exclusivamente en texto. Los documentos se leen con música de exploración. Los niveles de **MÚSICA**, **EFECTOS** y **VOZ DE JARVIS** se conservan al seleccionar **APLICAR** en configuración.
+
+Las voces de JARVIS se generaron con ElevenLabs y las pistas musicales con Eleven Music. [ElevenLabs](https://elevenlabs.io/) · [Eleven Music](https://elevenlabs.io/music)
+
+Los recursos sonoros se rigen por sus propias condiciones de uso y no quedan cubiertos automáticamente por la licencia del código fuente. Los permisos para redistribuir los archivos MP3 siguen pendientes de confirmación.
 
 Consulta la [guía de audio](docs/AUDIO.md) para conocer la estructura, el manejo de errores y las comprobaciones de reproducción.
 
