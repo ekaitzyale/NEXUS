@@ -23,8 +23,15 @@ internal static class Program
         Application.SetCompatibleTextRenderingDefault(false);
         Trace.Listeners.Add(new TextWriterTraceListener(Console.Out));
         Trace.AutoFlush = true;
-        AudioChecks.Run();
-        if (args.Contains("--audio-real")) AudioChecks.CheckPlayback();
+        bool audioFree = args.Contains("--audio-free");
+        bool realAudio = args.Contains("--audio-real");
+        if (audioFree && realAudio)
+        {
+            Console.Error.WriteLine("Usa --audio-free o --audio-real por separado.");
+            return 2;
+        }
+        AudioChecks.Run(audioFree);
+        if (realAudio) AudioChecks.CheckPlayback();
         CheckCombat();
         CheckExplorationKits();
         CheckPaLimit();

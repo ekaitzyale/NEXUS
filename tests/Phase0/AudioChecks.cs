@@ -5,9 +5,15 @@ using WindowsForms;
 
 internal static class AudioChecks
 {
-    public static void Run()
+    public static void Run(bool audioFree)
     {
-        CheckAssets();
+        if (audioFree)
+        {
+            string root = Path.Combine(AppContext.BaseDirectory, "Assets", "Audio");
+            Require(!Directory.Exists(root) || !Directory.EnumerateFiles(root, "*.mp3", SearchOption.AllDirectories).Any(),
+                "la candidata sin audio no contiene MP3");
+        }
+        else CheckAssets();
         CheckPreferences();
         var clips = new List<(string Name, TestClip Clip, bool Loop)>();
         int missingAttempts = 0;
