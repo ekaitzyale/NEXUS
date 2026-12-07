@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Keep the original audio in the development checkout and omit it from source archives.
+*.[mM][pP]3 export-ignore

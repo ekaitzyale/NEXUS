@@ -5,9 +5,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <DefaultItemExcludes>$(DefaultItemExcludes);WindowsForms/**;tests/**;artifacts/**;installer/**</DefaultItemExcludes>
   </PropertyGroup>
-  <ItemGroup>
-    <Compile Remove="WindowsForms/**/*.cs;tests/**/*.cs;artifacts/**/*.cs" />
-  </ItemGroup>
 
 </Project>

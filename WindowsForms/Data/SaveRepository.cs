@@ -21,6 +21,25 @@ internal sealed class SaveRepository(string connectionString)
     public const string LocalConnection =
         @"Server=lpc:.\SQLEXPRESS;Database=NexusIris;Integrated Security=True;Encrypt=Optional;TrustServerCertificate=True;Connect Timeout=5";
 
+    public static string InstalledConnection()
+    {
+        if (Environment.GetEnvironmentVariable("NEXUS_SQL_CONNECTION") is { } configured) return configured;
+        try
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "nexus-sql-server.txt");
+            if (!File.Exists(path)) return LocalConnection;
+            string server = File.ReadAllText(path).Trim();
+            if (server is not ("lpc:." or @"(localdb)\MSSQLLocalDB")
+                && !System.Text.RegularExpressions.Regex.IsMatch(server, @"\Alpc:\.\\[a-zA-Z0-9_]+\z"))
+                return LocalConnection;
+            return new SqlConnectionStringBuilder(LocalConnection) { DataSource = server }.ConnectionString;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            return LocalConnection;
+        }
+    }
+
     public async Task SaveAsync(GameSession session, bool create = false)
     {
         if (!session.IsValidSave()) throw new InvalidDataException("El estado de la partida no es válido.");

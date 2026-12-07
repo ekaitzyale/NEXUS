@@ -4,11 +4,19 @@ Juego de escritorio en C# con .NET 10, Windows Forms y SQL Server. La campaña c
 
 NEXUS es un proyecto académico sin fines comerciales.
 
+## Instalar NEXUS en Windows x64
+
+1. Descarga y abre `NEXUS-Setup-win-x64.exe` desde la [página de publicaciones](https://github.com/ekaitzyale/NEXUS/releases).
+2. Confirma la instalación. El instalador incluye .NET y prepara automáticamente la conexión y la base de datos `NexusIris`. Si necesita instalar SQL Server Express LocalDB, necesitarás Internet y autorización de administrador.
+3. Abre **NEXUS - PROTOCOLO IRIS** con el acceso directo del escritorio. Usa **CONTINUAR** para abrir las partidas disponibles en la instancia seleccionada.
+
+El instalador conserva las bases y partidas existentes. La distribución funciona en silencio mientras se confirman los permisos de los MP3. El ejecutable está sin firmar y puede estar bloqueado por las políticas de algunos equipos. Consulta la [guía del instalador](docs/INSTALADOR.md) para conocer los requisitos y las limitaciones.
+
 ## Candidata RC1 para evaluación
 
 La [guía de instalación de la RC1](docs/INSTALACION_RC1.md) explica cómo ejecutar el paquete portátil de Windows x64 con .NET 10 Desktop Runtime y SQL Server Express. El paquete candidato conserva los diálogos en pantalla y se distribuye sin MP3 mientras se confirman sus permisos. Para compilar el paquete desde el código y revisar las pruebas y las notas de publicación, consulta la [preparación de RC1](docs/RELEASE_RC1.md).
 
-## Instalación en Windows
+## Compilar y ejecutar desde el código fuente
 
 1. Instala el SDK de .NET 10 y SQL Server. Para trabajar en Visual Studio, habilita la carga de trabajo **Desarrollo de escritorio de .NET** en una versión compatible con .NET 10.
 2. Ejecuta [el script de inicialización](sql/01-inicializar.sql) con una cuenta que pueda crear la base de datos. En SSMS se puede abrir y ejecutar como script. Con SQL Server Express local y autenticación de Windows también puedes usar:

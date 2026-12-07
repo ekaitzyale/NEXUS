@@ -12,8 +12,7 @@ public sealed partial class IrisGameForm : Form
     private static readonly Color Red = Color.FromArgb(255, 112, 121);
     private readonly NarrativeCatalog catalog = new();
     private readonly AudioManager audio = new();
-    private readonly SaveRepository saves = new(Environment.GetEnvironmentVariable("NEXUS_SQL_CONNECTION")
-        ?? SaveRepository.LocalConnection);
+    private readonly SaveRepository saves = new(SaveRepository.InstalledConnection());
     private readonly Random combatRandom;
     private readonly Panel root = new() { Dock = DockStyle.Fill };
     private readonly System.Windows.Forms.Timer loading = new() { Interval = 25 };
