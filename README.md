@@ -1,84 +1,59 @@
-# NEXUS — PROTOCOLO IRIS
+# NEXUS : PROTOCOLO IRIS
 
-Juego de escritorio en C# con .NET 10, Windows Forms y SQL Server. La campaña consta de cuatro fases y 18 salas.
+Videojuego táctico de ciencia ficción para Windows y proyecto académico sin fines comerciales. En 2187, el Cadete sube a la nave IRIS tras treinta días sin comunicación. Con la asistencia de JARVIS, explora 18 salas, recupera los sistemas de la nave e investiga la desaparición de su tripulación.
 
-NEXUS es un proyecto académico sin fines comerciales.
+## RC3 en preparación
 
-## Instalar NEXUS en Windows x64
+La próxima candidata reunirá la edición oficial silenciosa, el tutorial interactivo, los objetivos dinámicos, la interfaz de combate revisada y cuatro circuitos de dificultad progresiva. **RC3 aún no está publicada.** La descarga disponible sigue siendo la [pre-release RC2](https://github.com/ekaitzyale/NEXUS/releases/tag/v1.0.0-rc.2).
 
-1. Descarga y abre `NEXUS-Setup-win-x64.exe` desde la [página de publicaciones](https://github.com/ekaitzyale/NEXUS/releases).
-2. Confirma la instalación. El instalador incluye .NET y prepara automáticamente la conexión y la base de datos `NexusIris`. Si necesita instalar SQL Server Express LocalDB, necesitarás Internet y autorización de administrador.
-3. Abre **NEXUS - PROTOCOLO IRIS** con el acceso directo del escritorio. Usa **CONTINUAR** para abrir las partidas disponibles en la instancia seleccionada.
+## Instalación en Windows x64
 
-El instalador conserva las bases y partidas existentes. La distribución funciona en silencio mientras se confirman los permisos de los MP3. El ejecutable está sin firmar y puede estar bloqueado por las políticas de algunos equipos. Consulta la [guía del instalador](docs/INSTALADOR.md) para conocer los requisitos y las limitaciones.
+1. Descarga [NEXUS-Setup-win-x64.exe de RC2](https://github.com/ekaitzyale/NEXUS/releases/download/v1.0.0-rc.2/NEXUS-Setup-win-x64.exe) y ejecútalo con la cuenta que usará el juego.
+2. Confirma la instalación. El instalador incluye .NET 10, busca una instancia SQL local y prepara `NexusIris` y la conexión. Si debe instalar SQL Server Express LocalDB, puede necesitar Internet, autorización de administrador y un reinicio.
+3. Abre **NEXUS - PROTOCOLO IRIS** desde el escritorio. Usa **CONTINUAR** para acceder a las partidas de la instancia seleccionada.
 
-## Candidata RC1 para evaluación
+Se requiere Windows x64 compatible con .NET 10. El instalador está sin firmar y algunas políticas de Windows pueden bloquearlo. Consulta la [guía de instalación](docs/INSTALADOR.md) para conocer la selección de instancia y cómo conservar el acceso a tus partidas.
 
-La [guía de instalación de la RC1](docs/INSTALACION_RC1.md) explica cómo ejecutar el paquete portátil de Windows x64 con .NET 10 Desktop Runtime y SQL Server Express. El paquete candidato conserva los diálogos en pantalla y se distribuye sin MP3 mientras se confirman sus permisos. Para compilar el paquete desde el código y revisar las pruebas y las notas de publicación, consulta la [preparación de RC1](docs/RELEASE_RC1.md).
+## Campaña y controles
 
-## Compilar y ejecutar desde el código fuente
+| Control | Función |
+| --- | --- |
+| **WASD / flechas** | Mover al Cadete |
+| **E** | Interactuar con un objeto, terminal, panel o puerta al alcance |
+| **I / INVENTARIO** | Consultar botiquines, objetos y documentos |
+| **F1 / AYUDA** | Consultar las instrucciones tácticas |
+| **ENFRENTAR** | Iniciar un combate cuando el Cadete está junto al enemigo |
+| **Clic en una pieza** | Girar una pieza del circuito |
+| **PAUSA → GUARDAR PARTIDA** | Guardar en exploración o combate |
 
-1. Instala el SDK de .NET 10 y SQL Server. Para trabajar en Visual Studio, habilita la carga de trabajo **Desarrollo de escritorio de .NET** en una versión compatible con .NET 10.
-2. Ejecuta [el script de inicialización](sql/01-inicializar.sql) con una cuenta que pueda crear la base de datos. En SSMS se puede abrir y ejecutar como script. Con SQL Server Express local y autenticación de Windows también puedes usar:
+El tutorial enseña a recoger suministros en Mantenimiento, preparar un turno en Entrenamiento y conectar un circuito en Acceso Principal. Las fases **Señal Perdida**, **Protocolo IRIS** y **Última Transmisión** continúan la investigación. El mapa destaca el siguiente objetivo y distingue los requisitos de salida de las interacciones opcionales.
 
-   ```powershell
-   sqlcmd -S 'lpc:.\SQLEXPRESS' -E -C -b -i sql/01-inicializar.sql
-   ```
+### Combate y JARVIS
 
-3. Abre `Nexus.slnx` y selecciona **WindowsForms** como proyecto de inicio, o ejecuta:
+- Cada turno empieza con **3 PA básicos**. Atacar, defender, reservar y usar un botiquín cuestan **1 PA**. Asigna todos los puntos antes de finalizar. El máximo es **10 PA**, incluidas las acciones ya programadas.
+- **ATACAR** inflige 20 HP si el rival no bloquea. **DEFENDER** puede bloquear un ataque. **RESERVAR** añade 1 PA al próximo turno. **DESHACER** retira la última acción y devuelve su PA.
+- Cada carga de **JARVIS** añade 1 PA al turno actual. La selección se puede cancelar antes de confirmar. Una partida nueva empieza con **6 cargas**, consume exactamente **1** en el tutorial y entra en Fase 1 con **5**. A partir de ahí, el uso es opcional.
 
-   ```powershell
-   dotnet run --project WindowsForms/WindowsForms.csproj
-   ```
+### Inventario, circuitos y partidas
 
-La conexión predeterminada utiliza la instancia local `SQLEXPRESS` por memoria compartida y la autenticación de Windows. Para otra instancia, configura la variable de entorno `NEXUS_SQL_CONNECTION` antes de iniciar el juego. La cuenta del juego necesita permisos de lectura, inserción, actualización y eliminación sobre `dbo.Partida`. Mantén las credenciales fuera del repositorio.
+- Puedes llevar **5 botiquines**. En exploración, **USAR** recupera hasta **30 HP** sin gastar PA. En combate, **USAR KIT** cuesta 1 PA y cura al resolver, antes del daño rival. Los documentos descubiertos se pueden releer desde el inventario.
+- Las salas **03, 06, 10 y 14** tienen circuitos 5×5 distintos y fijos. Gira las piezas hasta unir la entrada y la salida. La dificultad aumenta a lo largo de la campaña.
+- El juego guarda en SQL Server. **CONTINUAR** recupera la sala, el inventario y, cuando corresponde, el turno de combate. También hay guardado automático al completar una fase o la misión.
 
-El proyecto original de consola sigue disponible en `Nexus.csproj` y mantiene su sesión solo en memoria. Los cuatro JSON del paquete se incorporan al ejecutable de Windows Forms durante la compilación.
+## Capturas de referencia
 
-## Fase 0
+Las capturas siguientes proceden del Engineering Review. Documentan una versión anterior a la revisión visual de RC3.
 
-- Muévete con WASD o las flechas e interactúa con E. Para leer la orden de mantenimiento, acércate al terminal de la Sala 01.
-- En Entrenamiento, acércate al robot y pulsa **ENFRENTAR**. Confirma al menos una carga de JARVIS antes de finalizar un turno. Revisa el resultado y pulsa **CONTINUAR**.
-- Restablece el circuito de la Sala 03 y sal por la puerta para completar la fase.
-- Usa **GUARDAR PARTIDA** en la pausa. **CONTINUAR** en el menú abre los guardados. También se guarda al completar la fase.
+| Menú principal | Combate |
+| --- | --- |
+| ![Menú del Engineering Review](docs/evidencias/engineering-review/01-menu-principal.png) | ![Combate del Engineering Review](docs/evidencias/engineering-review/02-combate.png) |
 
-## Inventario y puntos de acción
+## Desarrollo y pruebas
 
-- Durante la exploración y el combate, pulsa **I** o **INVENTARIO** para consultar botiquines, objetos de misión y documentos encontrados. Pulsa **I** de nuevo o selecciona **CERRAR** para regresar.
-- La primera lectura de cada documento ocurre en su terminal. Después puedes volver a leerlo desde el inventario, sin narración.
-- Puedes llevar hasta cinco botiquines. En exploración, selecciónalos en el inventario y pulsa **USAR** para recuperar hasta 30 HP sin gastar PA. En combate el inventario es de consulta y la acción **USAR KIT** cuesta 1 PA.
-- **PAUSA** permite guardar también durante el combate. Al cargar, se restaura el turno guardado. Si cierras el juego, la confirmación advierte de la pérdida de progreso solo cuando hay cambios pendientes.
-- El Cadete comienza cada turno con 3 PA básicos. Cada acción **RESERVAR** aporta +1 PA al siguiente turno y cada carga de JARVIS aporta +1 PA al actual. El total del turno está limitado a 10 PA. Los PA asignados a acciones todavía cuentan para el límite hasta que se resuelva el turno.
+La solución reúne el juego en **C# / .NET 10 / Windows Forms**, el proyecto histórico de consola y la suite de pruebas. Los diálogos, salas y documentos se incorporan como recursos JSON. La persistencia usa **SQL Server** y `Microsoft.Data.SqlClient`.
 
-## Fase 1 — Señal Perdida
+Para editar y compilar, instala el SDK de .NET 10 y abre `Nexus.slnx`. El proyecto de inicio es **WindowsForms**. La [arquitectura](docs/ARQUITECTURA.md) describe las conexiones de desarrollo y el [índice de documentación](docs/README.md) conserva el material técnico y académico.
 
-- Desde la pantalla de fase completada del Tutorial, selecciona **CONTINUAR** e inicia **SEÑAL PERDIDA**. Se conservan la salud, los botiquines y las cargas de JARVIS.
-- Recorre Corredor Central, Enfermería, Sala Eléctrica y Comunicaciones. Derriba las unidades de las salas 04 y 06, recoge el botiquín de la sala 05 y restablece el circuito de la sala 06.
-- Lee los documentos opcionales en los terminales de sus salas. En Comunicaciones, recoge el chip de información antes de salir. La fase se guarda al terminar y desbloquea la Fase 2.
-- **REINTENTAR** restaura los recursos con los que el Cadete entró en Señal Perdida y conserva el Tutorial completado.
-
-## Fase 2 — Protocolo IRIS
-
-- Completa Señal Perdida y selecciona **CONTINUAR**. La entrada en Seguridad exige el chip de Comunicaciones. Se conserva el inventario y el estado del Cadete.
-- Recorre Seguridad, Depósito, Laboratorio A, Laboratorio B, Archivo Científico e Investigación del NÚCLEO ZERO. Pulsa **ENFRENTAR** junto a cada robot. En Laboratorio A, restablece el circuito con **E**.
-- Consulta los documentos en sus terminales y vuelve a leerlos desde **INVENTARIO**. En la sala 13, usa **E** junto al equipo de investigación antes de salir.
-- El juego guarda al completar Protocolo IRIS y desbloquea Última Transmisión en la selección.
-
-## Fase 3 — Última Transmisión
-
-- En Centro de Control, restablece el circuito con **E**. Desactiva el Generador A y después el Generador B antes de entrar en la cámara de seguridad.
-- Hay un botiquín en Centro de Control y otro en Generador B. El robot común de Generador A está fuera del paso principal. En la sala 17, vence a **GUARDIÁN-01** para acceder al Núcleo Central.
-- Interactúa con el equipo del Núcleo Central para completar la misión. El juego guarda el desenlace y lo vuelve a mostrar al cargar esa partida.
-
-## Audio
-
-La edición Windows Forms incluye cinco pistas musicales, tres efectos y 38 voces de JARVIS. Por decisión definitiva del proyecto, los dos últimos diálogos de JARVIS permanecerán exclusivamente en texto. Los documentos se leen con música de exploración. Los niveles de **MÚSICA**, **EFECTOS** y **VOZ DE JARVIS** se conservan al seleccionar **APLICAR** en configuración.
-
-Las voces de JARVIS se generaron con ElevenLabs y las pistas musicales con Eleven Music. [ElevenLabs](https://elevenlabs.io/) · [Eleven Music](https://elevenlabs.io/music)
-
-Los recursos sonoros se rigen por sus propias condiciones de uso y no quedan cubiertos automáticamente por la licencia del código fuente. Los permisos para redistribuir los archivos MP3 siguen pendientes de confirmación.
-
-Consulta la [guía de audio](docs/AUDIO.md) para conocer la estructura, el manejo de errores y las comprobaciones de reproducción.
 
 ## Verificación de la campaña
 
@@ -87,7 +62,7 @@ dotnet build Nexus.slnx
 dotnet run --project tests/Phase0/Nexus.Phase0.Checks.csproj
 ```
 
-La solución incluye el ejecutor de pruebas. Sin `NEXUS_TEST_SQL_CONNECTION`, se verifican las reglas de combate, los recursos narrativos, el audio simulado y 20 circuitos generados. Para ejecutar también las pruebas SQL y el recorrido WinForms de las salas 01–18, usa una base exclusiva recién creada. El nombre debe empezar por `NexusIrisTest_` y terminar en un identificador alfanumérico. El ejecutor rechaza `NexusIris` y otras conexiones no autorizadas antes de conectarse.
+La solución incluye el ejecutor de pruebas. Sin `NEXUS_TEST_SQL_CONNECTION`, se verifican las reglas de combate, los recursos narrativos, el audio simulado y los cuatro circuitos fijos y la carga única del tutorial. Para ejecutar también las pruebas SQL y el recorrido WinForms de las salas 01–18, usa una base exclusiva recién creada. El nombre debe empezar por `NexusIrisTest_` y terminar en un identificador alfanumérico. El ejecutor rechaza `NexusIris` y otras conexiones no autorizadas antes de conectarse.
 
 Ejemplo en PowerShell con SQL Server Express local, autenticación integrada y `sqlcmd`:
 
@@ -106,12 +81,17 @@ try {
 }
 ```
 
-La suite crea y elimina sus propias partidas. Puedes eliminar la base temporal que acabas de crear al terminar. Para guardar capturas del recorrido, configura `NEXUS_TEST_CAPTURES` con una carpeta de salida.
+La suite crea y elimina sus propias partidas. Puedes eliminar la base temporal que acabas de crear al terminar. El argumento `--silent` verifica que la salida de pruebas esté libre de MP3 y ejecuta el juego en ese entorno. Para guardar capturas del recorrido, configura `NEXUS_TEST_CAPTURES` con una carpeta de salida.
 
-## Organización y material académico
 
-- [Índice de documentación](docs/README.md)
-- [Arquitectura y estructura del repositorio](docs/ARQUITECTURA.md)
-- [Guía de estudio para el examen de Programación](docs/examen/GUIA_ESTUDIO.md)
+## Edición silenciosa y créditos
 
-La rama `feature/audio-system` contiene la implementación de audio. La solución reúne el proyecto original de consola, el juego Windows Forms y las pruebas.
+La distribución oficial prevista conserva la campaña y los diálogos escritos sin depender de archivos sonoros. El respaldo de desarrollo con audio conserva **5 pistas, 3 efectos y 38 voces**. Los dos últimos diálogos de JARVIS se mantienen exclusivamente en texto por decisión del proyecto.
+
+Los recursos sonoros tienen sus propias condiciones y la licencia del código fuente no los cubre automáticamente. La redistribución de los MP3 sigue pendiente de confirmación. Las voces se crearon con [ElevenLabs](https://elevenlabs.io/) y la música con [Eleven Music](https://elevenlabs.io/music). Consulta la [documentación de audio](docs/AUDIO.md) para conocer la separación prevista.
+
+## Versiones anteriores
+
+- [RC2](https://github.com/ekaitzyale/NEXUS/releases/tag/v1.0.0-rc.2): candidata disponible con instalador automatizado y distribución sin MP3.
+- [RC1](docs/RELEASE_RC1.md): candidata portátil de la entrega académica. Su Release fue retirada y su etiqueta se conserva.
+- [v1.0.0](https://github.com/ekaitzyale/NEXUS/releases/tag/v1.0.0): publicación histórica.

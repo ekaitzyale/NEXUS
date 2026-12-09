@@ -1,4 +1,4 @@
-# Audio de NEXUS — PROTOCOLO IRIS
+# Audio de NEXUS : PROTOCOLO IRIS
 
 NEXUS es un proyecto académico sin fines comerciales.
 
@@ -9,6 +9,14 @@ Windows Forms usa `Windows.Media.Playback.MediaPlayer`. El destino es `net10.0-w
 Las voces de JARVIS se generaron con ElevenLabs y las pistas musicales con Eleven Music. [ElevenLabs](https://elevenlabs.io/) · [Eleven Music](https://elevenlabs.io/music)
 
 Los recursos sonoros se rigen por sus propias condiciones de uso y no quedan cubiertos automáticamente por la licencia del código fuente. Los permisos para redistribuir los archivos MP3 siguen pendientes de confirmación.
+
+## Separación prevista
+
+La edición oficial omitirá los MP3 y los controles de volumen. El juego, la narrativa escrita y el tutorial compartirán código con el respaldo con audio. La compilación de desarrollo actual sigue incluyendo los controles y copia los 46 MP3.
+
+Se propone un perfil de compilación silencioso por defecto. Ese perfil desactivará la reproducción, los temporizadores y el acceso a preferencias de audio. Un perfil local explícito habilitará el reproductor actual, los controles y los recursos. Las pruebas y el instalador oficial seleccionarán y validarán el perfil silencioso.
+
+La futura rama `backup/audio-system` es material de desarrollo. Una rama pública puede exponer los archivos a descargas directas, aunque los paquetes y los ZIP de código fuente los excluyan. Hasta confirmar los permisos, la copia completa actualizada debe mantenerse localmente o en un repositorio privado con acceso restringido. Los MP3 ya presentes en el historial público requieren una revisión aparte.
 
 ## Recursos
 
