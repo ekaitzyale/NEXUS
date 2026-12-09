@@ -4,6 +4,8 @@ Videojuego táctico de ciencia ficción para Windows y proyecto académico sin f
 
 ## RC3 recomendada
 
+`version-enhanced` conserva el sistema de música, efectos y voces de JARVIS del respaldo actualizado. Esta rama se distribuye sin MP3. La distribución con audio está pendiente de confirmar los permisos de redistribución de ElevenLabs y Eleven Music. La edición oficial silenciosa se distribuye desde `main`. [Detalles del audio](docs/AUDIO.md)
+
 La [pre-release RC3](https://github.com/ekaitzyale/NEXUS/releases/tag/v1.0.0-rc.3) es la edición oficial silenciosa. Incluye el tutorial interactivo, los objetivos dinámicos, la interfaz de combate revisada y cuatro circuitos de dificultad progresiva.
 
 ## Instalación en Windows x64

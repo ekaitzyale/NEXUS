@@ -9,7 +9,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ImplicitUsings>enable</ImplicitUsings>
-    <NexusAudioEnabled Condition="'$(NexusAudioEnabled)' == ''">false</NexusAudioEnabled>
+    <NexusAudioEnabled Condition="'$(NexusAudioEnabled)' == ''">true</NexusAudioEnabled>
     <DefineConstants Condition="'$(NexusAudioEnabled)' == 'true'">$(DefineConstants);NEXUS_AUDIO</DefineConstants>
   </PropertyGroup>
   <ItemGroup>

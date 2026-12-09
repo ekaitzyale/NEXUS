@@ -12,6 +12,8 @@ Los recursos sonoros se rigen por sus propias condiciones de uso y no quedan cub
 
 ## Edición oficial y respaldo
 
+En `version-enhanced`, la compilación de desarrollo habilita el reproductor de música, efectos y voces de JARVIS. El árbol público carece de archivos MP3 y el juego funciona en silencio cuando faltan. La distribución con los recursos de ElevenLabs y Eleven Music sigue pendiente de confirmar los permisos de redistribución. El instalador continúa seleccionando el perfil silencioso.
+
 La compilación oficial usa `NexusAudioEnabled=false` por defecto. Excluye el reproductor nativo y evita iniciar temporizadores de audio o leer y guardar preferencias de volumen. Configuración conserva la opción de pantalla completa. El instalador fuerza este perfil y comprueba que el paquete no contenga MP3.
 
 La rama local `backup/audio-system` conserva el juego actualizado con los 46 MP3 y el reproductor habilitado. Usa una salida separada para evitar residuos entre ediciones. Con el árbol de trabajo limpio, puedes recuperar y probar la copia completa así:
