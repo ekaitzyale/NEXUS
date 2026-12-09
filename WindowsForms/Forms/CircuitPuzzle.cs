@@ -37,7 +37,7 @@ public sealed class CircuitPuzzle : Form
             ForeColor = Color.LightSteelBlue, TextAlign = ContentAlignment.MiddleCenter,
             Dock = DockStyle.Top, Height = 45 };
         Controls.Add(help);
-        var grid = new TableLayoutPanel { ColumnCount = 5, RowCount = 5, Size = new Size(475, 425),
+        var grid = new TableLayoutPanel { ColumnCount = 5, RowCount = 5, Size = new Size(475, 405),
             Location = new Point(67, 160), CellBorderStyle = TableLayoutPanelCellBorderStyle.Single };
         for (int i = 0; i < 5; i++)
         {
@@ -51,15 +51,24 @@ public sealed class CircuitPuzzle : Form
         target.SetBounds(342, 127, 200, 28); Controls.Add(target);
         var entryArrow = new Label { Text = "➜", ForeColor = Color.LimeGreen, TextAlign = ContentAlignment.MiddleCenter,
             Font = new Font("Segoe UI", 22, FontStyle.Bold) };
-        entryArrow.SetBounds(20, 365, 46, 40); Controls.Add(entryArrow);
+        int arrowTop = grid.Top + (grid.Height - 40) / 2;
+        entryArrow.SetBounds(20, arrowTop, 46, 40); Controls.Add(entryArrow);
         var exitArrow = new Label { Text = "➜", ForeColor = Color.Orange, TextAlign = ContentAlignment.MiddleCenter,
             Font = new Font("Segoe UI", 22, FontStyle.Bold) };
-        exitArrow.SetBounds(542, 365, 46, 40); Controls.Add(exitArrow);
+        exitArrow.SetBounds(542, arrowTop, 46, 40); Controls.Add(exitArrow);
         var tip = new Label { Text = room == 3
                 ? "Empieza en la flecha de ENTRADA. Alinea dos extremos vecinos.\nSigue las piezas iluminadas hasta la flecha de SALIDA."
                 : "Sigue las piezas iluminadas. Si un ramal termina sin salida,\nrevisa las conexiones desde el otro extremo.",
             ForeColor = Color.LightSteelBlue, TextAlign = ContentAlignment.MiddleCenter };
-        tip.SetBounds(40, 600, 530, 60); Controls.Add(tip);
+        var footer = new TableLayoutPanel
+        {
+            Dock = DockStyle.Bottom, Height = 87, ColumnCount = 1, RowCount = 2,
+            Padding = new Padding(16, 0, 16, 4), Margin = Padding.Empty
+        };
+        footer.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        footer.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+        tip.Dock = DockStyle.Fill;
+        footer.Controls.Add(tip, 0, 0);
         var initial = InitialLayout(room);
         for (int row = 0; row < 5; row++)
         for (int col = 0; col < 5; col++)
@@ -77,8 +86,9 @@ public sealed class CircuitPuzzle : Form
         feedback.Text = "ENERGÍA: DESCONECTADA";
         feedback.ForeColor = Color.Orange;
         feedback.TextAlign = ContentAlignment.MiddleCenter;
-        feedback.SetBounds(55, 666, 500, 35);
-        Controls.Add(feedback);
+        feedback.Dock = DockStyle.Fill;
+        footer.Controls.Add(feedback, 0, 1);
+        Controls.Add(footer);
         DrawTiles();
     }
 

@@ -212,6 +212,13 @@ internal static class Program
 
     private static void Solve(CircuitPuzzle puzzle)
     {
+        if (puzzle.Visible)
+        {
+            var status = ControlsOf<Label>(puzzle).Single(label => label.Text == "ENERGÍA: DESCONECTADA");
+            var bounds = puzzle.RectangleToClient(status.RectangleToScreen(status.ClientRectangle));
+            Require(puzzle.ClientRectangle.Contains(bounds) && IsExposed(status),
+                "El estado del circuito se ve completo en el diálogo");
+        }
         var tiles = (Button[,])typeof(CircuitPuzzle).GetField("tiles", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(puzzle)!;
         (int Row, int Column, int Turns)[] route = puzzle.Room switch
         {
