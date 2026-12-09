@@ -1,7 +1,9 @@
 using System.Diagnostics;
+#if NEXUS_AUDIO
 using System.Runtime.InteropServices;
 using Windows.Media.Core;
 using Windows.Media.Playback;
+#endif
 
 namespace WindowsForms;
 
@@ -18,7 +20,7 @@ internal interface IAudioClip : IDisposable
 
 internal sealed class AudioManager : IDisposable
 {
-    private readonly System.Windows.Forms.Timer update = new() { Interval = 25 };
+    private readonly System.Windows.Forms.Timer? update;
     private MusicContext requested;
     private MusicContext current;
     private IAudioClip? musicClip;
@@ -26,7 +28,7 @@ internal sealed class AudioManager : IDisposable
     private IAudioClip? sound;
     private string? soundName;
     private IAudioClip? voice;
-    private readonly Func<string, double, bool, IAudioClip?> openClip;
+    private readonly Func<string, double, bool, IAudioClip?>? openClip;
     private readonly HashSet<string> unavailable = new(StringComparer.Ordinal);
     private MusicContext? readingReturn;
     private readonly Queue<string> queuedVoices = new();
@@ -37,11 +39,18 @@ internal sealed class AudioManager : IDisposable
     private int voiceVolume = 100;
     private long lastFootstep;
 
+#if NEXUS_AUDIO
+    internal static bool PlaybackEnabled => true;
     public AudioManager() : this(Clip.Open) { }
+#else
+    internal static bool PlaybackEnabled => false;
+    public AudioManager() { }
+#endif
 
     internal AudioManager(Func<string, double, bool, IAudioClip?> openClip)
     {
         this.openClip = openClip;
+        update = new System.Windows.Forms.Timer { Interval = 25 };
         update.Tick += (_, _) => Update();
     }
 
@@ -68,7 +77,7 @@ internal sealed class AudioManager : IDisposable
 
     public void SetMusic(MusicContext context)
     {
-        if (requested == context) return;
+        if (update is null || requested == context) return;
         requested = context;
         Wake();
         Update();
@@ -76,6 +85,7 @@ internal sealed class AudioManager : IDisposable
 
     public void PlayEffect(string name)
     {
+        if (update is null) return;
         ReleaseSound();
         sound = effects == 0 ? null : Open("SFX", name, effects / 100d);
         soundName = name;
@@ -84,6 +94,7 @@ internal sealed class AudioManager : IDisposable
 
     public void PlayFootstep()
     {
+        if (update is null) return;
         long now = Environment.TickCount64;
         if (now - lastFootstep < 120) return;
         lastFootstep = now;
@@ -92,6 +103,7 @@ internal sealed class AudioManager : IDisposable
 
     public void QueueVoice(string eventId, bool interrupt = true)
     {
+        if (update is null) return;
         Trace.TraceInformation("JARVIS: {0}", eventId);
         if (voiceVolume == 0 || readingReturn is not null) return;
         if (interrupt) StopVoice();
@@ -152,6 +164,7 @@ internal sealed class AudioManager : IDisposable
 
     public void BeginDocument()
     {
+        if (update is null) return;
         SilenceDialogue();
         readingReturn = requested;
         if (current == MusicContext.Exploration && requested == current) return;
@@ -186,12 +199,14 @@ internal sealed class AudioManager : IDisposable
 
     private void Wake()
     {
+        if (update is null) return;
         update.Interval = 25;
         update.Start();
     }
 
     internal void Update()
     {
+        if (update is null) return;
         if (voice?.Finished == true)
         {
             EndVoice();
@@ -235,7 +250,7 @@ internal sealed class AudioManager : IDisposable
     {
         string path = Path.Combine(folder, name + ".mp3");
         if (unavailable.Contains(path)) return null;
-        var clip = openClip(path, volume, loop);
+        var clip = openClip?.Invoke(path, volume, loop);
         if (clip is null) unavailable.Add(path);
         return clip;
     }
@@ -250,13 +265,14 @@ internal sealed class AudioManager : IDisposable
 
     public void Dispose()
     {
-        update.Dispose();
+        update?.Dispose();
         musicClip?.Dispose();
         suspendedMusic?.Dispose();
         sound?.Dispose();
         voice?.Dispose();
     }
 
+#if NEXUS_AUDIO
     private sealed class Clip(MediaPlayer player, MediaSource source) : IAudioClip
     {
         private volatile bool finished;
@@ -327,4 +343,5 @@ internal sealed class AudioManager : IDisposable
             return false;
         }
     }
+#endif
 }

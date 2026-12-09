@@ -14,7 +14,7 @@ $setup = Join-Path $staging 'setup'
 
 try {
     dotnet publish (Join-Path $root 'WindowsForms/WindowsForms.csproj') -c Release -r win-x64 --self-contained true `
-        -p:DebugType=None -p:DebugSymbols=false -o $game
+        -p:NexusAudioEnabled=false -p:DebugType=None -p:DebugSymbols=false -o $game
     if ($LASTEXITCODE -ne 0) { throw 'Falló la publicación autocontenida del juego.' }
     if (Get-ChildItem -LiteralPath $game -Recurse -File -Filter '*.mp3') { throw 'La publicación contiene MP3.' }
     Compress-Archive -Path (Join-Path $game '*') -DestinationPath $payload

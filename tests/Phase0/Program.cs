@@ -23,10 +23,14 @@ internal static class Program
         Application.SetCompatibleTextRenderingDefault(false);
         Trace.Listeners.Add(new TextWriterTraceListener(Console.Out));
         Trace.AutoFlush = true;
-        bool silent = args.Contains("--silent");
+        bool silent = !AudioManager.PlaybackEnabled || args.Contains("--silent");
         AudioChecks.Run(silent);
         if (silent) Console.WriteLine("Entorno sin archivos MP3 comprobado.");
-        if (args.Contains("--audio-real")) AudioChecks.CheckPlayback();
+        if (args.Contains("--audio-real"))
+        {
+            Require(!silent, "La reproducción real requiere el perfil de audio y sus recursos.");
+            AudioChecks.CheckPlayback();
+        }
         CheckCombat();
         CheckExplorationKits();
         CheckPaLimit();
@@ -427,6 +431,14 @@ internal static class Program
             WaitFor(() => FindButton(form, "NUEVA PARTIDA") != null, "Menú principal");
             Require(form.Text == "NEXUS : PROTOCOLO IRIS" && HasText(form, "NEXUS : PROTOCOLO IRIS"),
                 "Nombre oficial en la ventana y el menú");
+            Click(form, "CONFIGURACIÓN");
+            Require(ControlsOf<TrackBar>(form).Count() == (AudioManager.PlaybackEnabled ? 3 : 0),
+                "Los controles de volumen corresponden a la edición");
+            if (!AudioManager.PlaybackEnabled)
+                Require(!HasText(form, "MÚSICA") && !HasText(form, "EFECTOS") && !HasText(form, "VOZ DE JARVIS")
+                    && ControlsOf<CheckBox>(form).Any(button => button.Text == "PANTALLA COMPLETA"),
+                    "La configuración oficial conserva pantalla completa sin opciones de audio");
+            Click(form, "VOLVER");
             CheckCloseMessage("Se cerrará NEXUS : PROTOCOLO IRIS.", () => Click(form, "SALIR"));
             Click(form, "NUEVA PARTIDA");
             ControlsOf<TextBox>(form).Single().Text = name;

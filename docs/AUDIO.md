@@ -2,7 +2,7 @@
 
 NEXUS es un proyecto académico sin fines comerciales.
 
-Windows Forms usa `Windows.Media.Playback.MediaPlayer`. El destino es `net10.0-windows10.0.19041.0` y requiere los componentes multimedia de Windows para reproducir audio. La compilación de desarrollo copia `WindowsForms/Assets/Audio/` a la salida. El empaquetado de distribución omite los MP3 mientras se confirman sus permisos.
+El respaldo con audio usa `Windows.Media.Playback.MediaPlayer` y necesita los componentes multimedia de Windows. La edición oficial conserva la campaña y JARVIS en texto y se ejecuta en silencio.
 
 ## Créditos y condiciones de uso
 
@@ -10,13 +10,19 @@ Las voces de JARVIS se generaron con ElevenLabs y las pistas musicales con Eleve
 
 Los recursos sonoros se rigen por sus propias condiciones de uso y no quedan cubiertos automáticamente por la licencia del código fuente. Los permisos para redistribuir los archivos MP3 siguen pendientes de confirmación.
 
-## Separación prevista
+## Edición oficial y respaldo
 
-La edición oficial omitirá los MP3 y los controles de volumen. El juego, la narrativa escrita y el tutorial compartirán código con el respaldo con audio. La compilación de desarrollo actual sigue incluyendo los controles y copia los 46 MP3.
+La compilación oficial usa `NexusAudioEnabled=false` por defecto. Excluye el reproductor nativo y evita iniciar temporizadores de audio o leer y guardar preferencias de volumen. Configuración conserva la opción de pantalla completa. El instalador fuerza este perfil y comprueba que el paquete no contenga MP3.
 
-Se propone un perfil de compilación silencioso por defecto. Ese perfil desactivará la reproducción, los temporizadores y el acceso a preferencias de audio. Un perfil local explícito habilitará el reproductor actual, los controles y los recursos. Las pruebas y el instalador oficial seleccionarán y validarán el perfil silencioso.
+La rama local `backup/audio-system` conserva el juego actualizado con los 46 MP3 y el reproductor habilitado. Usa una salida separada para evitar residuos entre ediciones. Con el árbol de trabajo limpio, puedes recuperar y probar la copia completa así:
 
-La futura rama `backup/audio-system` es material de desarrollo. Una rama pública puede exponer los archivos a descargas directas, aunque los paquetes y los ZIP de código fuente los excluyan. Hasta confirmar los permisos, la copia completa actualizada debe mantenerse localmente o en un repositorio privado con acceso restringido. Los MP3 ya presentes en el historial público requieren una revisión aparte.
+```powershell
+git switch backup/audio-system
+dotnet build Nexus.slnx --artifacts-path artifacts/verificacion-audio
+dotnet run --project tests/Phase0/Nexus.Phase0.Checks.csproj --artifacts-path artifacts/verificacion-audio -- --audio-real
+```
+
+Este respaldo es material de desarrollo. Una rama pública puede exponer los archivos a descargas directas, aunque los paquetes y los ZIP de código fuente los excluyan. Los MP3 retirados del árbol oficial siguen en commits públicos anteriores. Hasta confirmar los permisos, conserva la copia completa localmente o en almacenamiento privado con acceso restringido.
 
 ## Recursos
 
@@ -38,9 +44,9 @@ Los volúmenes se guardan al pulsar **APLICAR** en `%LOCALAPPDATA%\NexusIris\aud
 
 ## Pruebas
 
-La [suite normal](../README.md#verificación-de-la-campaña) comprueba el inventario de archivos, las preferencias y la política de audio con clips simulados. Estas pruebas no necesitan altavoces.
+La [suite oficial](../README.md#verificación-de-la-campaña) verifica que la salida esté libre de MP3 y que la interfaz no muestre controles de volumen. También comprueba con clips simulados las preferencias y la política de audio. Estas pruebas no necesitan altavoces.
 
-Para verificar la reproducción con MediaPlayer en un equipo Windows con audio, ejecuta:
+Para verificar la reproducción con MediaPlayer en un equipo Windows con audio, ejecuta desde la rama de respaldo:
 
 ```powershell
 dotnet run --project tests/Phase0/Nexus.Phase0.Checks.csproj -- --audio-real

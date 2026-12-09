@@ -46,7 +46,7 @@ Para ejecutar la suite completa con una base aislada `NexusIrisTest_<identificad
 - `GameSession` calcula los requisitos de cada sala. `CombatTurn` valida los PA, la carga única del tutorial y las acciones antes de resolver. Windows Forms presenta ese estado en el mapa, el panel de combate y la ayuda de F1.
 - `CombatCheckpoint` conserva acciones, recursos y resultado del turno en el modelo JSON de la partida. La puerta del circuito usa el objetivo guardado de su sala. Las rotaciones intermedias se descartan al cerrar el tablero.
 - Las cuatro configuraciones iniciales fijas de `CircuitPuzzle` se seleccionan por sala. Giro, símbolos y comprobación de conectividad se comparten entre las fases.
-- La preparación del instalador rechaza paquetes que contengan MP3. El [plan de perfiles de audio](AUDIO.md#separación-prevista) mantiene una sola implementación de jugabilidad.
+- El perfil oficial excluye la reproducción nativa y la preparación del instalador rechaza paquetes con MP3. La [edición oficial y su respaldo](AUDIO.md#edición-oficial-y-respaldo) comparten la misma jugabilidad.
 
 ## Reglas de mantenimiento
 - Revisar los cambios de RC3 en `feature/final-gameplay` antes de consolidar `main`.

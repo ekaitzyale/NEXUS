@@ -86,7 +86,7 @@ La suite crea y elimina sus propias partidas. Puedes eliminar la base temporal q
 
 ## Edición silenciosa y créditos
 
-La distribución oficial prevista conserva la campaña y los diálogos escritos sin depender de archivos sonoros. El respaldo de desarrollo con audio conserva **5 pistas, 3 efectos y 38 voces**. Los dos últimos diálogos de JARVIS se mantienen exclusivamente en texto por decisión del proyecto.
+La edición oficial local conserva la campaña y los diálogos escritos, funciona sin MP3 y muestra únicamente los ajustes disponibles. La rama local de respaldo conserva **5 pistas, 3 efectos y 38 voces**. Los dos últimos diálogos de JARVIS se mantienen exclusivamente en texto por decisión del proyecto.
 
 Los recursos sonoros tienen sus propias condiciones y la licencia del código fuente no los cubre automáticamente. La redistribución de los MP3 sigue pendiente de confirmación. Las voces se crearon con [ElevenLabs](https://elevenlabs.io/) y la música con [Eleven Music](https://elevenlabs.io/music). Consulta la [documentación de audio](docs/AUDIO.md) para conocer la separación prevista.
 

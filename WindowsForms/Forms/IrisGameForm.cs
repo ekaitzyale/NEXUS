@@ -48,7 +48,7 @@ public sealed partial class IrisGameForm : Form
         AutoScaleMode = AutoScaleMode.Dpi;
         KeyPreview = true;
         Controls.Add(root);
-        audio.Apply(AudioPreferences.Load(AudioPreferences.LocalPath));
+        if (AudioManager.PlaybackEnabled) audio.Apply(AudioPreferences.Load(AudioPreferences.LocalPath));
         FormClosing += (_, e) =>
         {
             if (exiting || e.CloseReason != CloseReason.UserClosing) return;
@@ -381,16 +381,19 @@ public sealed partial class IrisGameForm : Form
             return track;
         }
 
-        var music = Volume(labels[1], audio.Music);
-        var effects = Volume(labels[2], audio.Effects);
-        var voice = Volume(labels[3], audio.Voice);
+        var music = AudioManager.PlaybackEnabled ? Volume(labels[1], audio.Music) : null;
+        var effects = AudioManager.PlaybackEnabled ? Volume(labels[2], audio.Effects) : null;
+        var voice = AudioManager.PlaybackEnabled ? Volume(labels[3], audio.Voice) : null;
         var fullscreen = new CheckBox { Text = "PANTALLA COMPLETA", AutoSize = true, Checked = FormBorderStyle == FormBorderStyle.None };
         column.Controls.Add(fullscreen);
         column.Controls.Add(MenuButton(labels[4], () =>
         {
-            var preferences = new AudioPreferences(music.Value, effects.Value, voice.Value);
-            audio.Apply(preferences);
-            preferences.Save(AudioPreferences.LocalPath);
+            if (music is not null && effects is not null && voice is not null)
+            {
+                var preferences = new AudioPreferences(music.Value, effects.Value, voice.Value);
+                audio.Apply(preferences);
+                preferences.Save(AudioPreferences.LocalPath);
+            }
             if (fullscreen.Checked != (FormBorderStyle == FormBorderStyle.None))
             {
                 WindowState = FormWindowState.Normal;
