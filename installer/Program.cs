@@ -11,7 +11,8 @@ namespace Nexus.Setup;
 
 internal static class Program
 {
-    private const string Title = "Instalador de NEXUS — PROTOCOLO IRIS";
+    private const string ProductName = "NEXUS : PROTOCOLO IRIS";
+    private const string Title = "Instalador de " + ProductName;
     private const string LocalDb = @"(localdb)\MSSQLLocalDB";
     private const string MsiUrl = "https://download.microsoft.com/download/3/8/d/38de7036-2433-4207-8eae-06e247e17b25/SqlLocalDB.msi";
     private const string MsiSha256 = "224D483992EF60368DAC70CEA174DCFAF43A3CA06ADA331C67DC6119A26490F6";
@@ -35,7 +36,7 @@ internal static class Program
 
             using var mutex = new Mutex(true, "Local\\NexusIrisSetup", out bool first);
             if (!first) throw new InvalidOperationException("Ya hay una instalación de NEXUS en curso.");
-            if (MessageBox.Show("Se instalará NEXUS para tu cuenta de Windows. Si hace falta SQL Server Express LocalDB, se descargará desde Microsoft y Windows pedirá permiso de administrador.",
+            if (MessageBox.Show($"Se instalará {ProductName} para tu cuenta de Windows. Si hace falta SQL Server Express LocalDB, se descargará desde Microsoft y Windows pedirá permiso de administrador.",
                     Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return 0;
 
             string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -47,7 +48,7 @@ internal static class Program
             string game = InstallGame(root, server);
             CreateShortcut(game);
             File.WriteAllText(selection, server);
-            if (MessageBox.Show("NEXUS está instalado. Puedes iniciarlo desde el acceso directo del escritorio. ¿Quieres jugar ahora?",
+            if (MessageBox.Show($"{ProductName} está instalado. Puedes iniciarlo desde el acceso directo del escritorio. ¿Quieres jugar ahora?",
                     Title, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
                 Process.Start(new ProcessStartInfo(game) { WorkingDirectory = Path.GetDirectoryName(game)!, UseShellExecute = true });
             return 0;
@@ -252,6 +253,7 @@ internal static class Program
         try
         {
             shortcut.TargetPath = game;
+            shortcut.Description = ProductName;
             shortcut.WorkingDirectory = Path.GetDirectoryName(game);
             shortcut.Save();
         }

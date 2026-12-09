@@ -24,7 +24,7 @@ public sealed partial class IrisGameForm
     {
         var panel = new ArtPanel { Dock = DockStyle.Fill, BackColor = Surface, Margin = new Padding(5) };
         var color = robot ? Red : Cyan;
-        var stats = Caption($"{name}   ·   {hp}/{maximum} HP\nDAÑO {damage}", 11, color);
+        var stats = Caption($"{name}\n{hp}/{maximum} HP   ·   DAÑO {damage}", 10, color);
         stats.Dock = DockStyle.Bottom;
         stats.Height = 51;
         panel.Controls.Add(stats);
@@ -34,13 +34,13 @@ public sealed partial class IrisGameForm
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float x = panel.Width / 2f;
             float y = (panel.Height - stats.Height) / 2f;
-            if (guardian)
+            float size = Math.Min(guardian ? 150 : 85, Math.Min(panel.Width - 8, (panel.Height - stats.Height - 4) * 1.45f));
+            if (size > 0)
             {
-                float size = Math.Min(150, Math.Min(panel.Width - 8, panel.Height - stats.Height - 8));
-                if (size > 0) DrawGuardian(g, x, y, size);
+                if (guardian) DrawGuardian(g, x, y, size);
+                else if (robot) DrawRobot(g, x, y, size);
+                else DrawCadet(g, x, y, size);
             }
-            else if (robot) DrawRobot(g, x, y, 85);
-            else DrawCadet(g, x, y, 85);
             using var border = new Pen(color);
             g.DrawRectangle(border, 0, 0, panel.Width - 1, panel.Height - 1);
         };
@@ -116,6 +116,14 @@ public sealed partial class IrisGameForm
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
 
+        Point target = Session.NextTask?.Position ?? GameSession.Exit;
+        if (Session.Room != 18 || Session.NextTask is not null)
+        {
+            var center = Center(target);
+            using var marker = new Pen(Color.Gold, 2) { DashStyle = DashStyle.Dash };
+            float inset = tile * 0.44f;
+            g.DrawRectangle(marker, center.X - inset, center.Y - inset, inset * 2, inset * 2);
+        }
         if (Session.Room != 18) Symbol(GameSession.Exit, "»", Session.CanExit ? Cyan : Color.Orange);
         if (Session.HasTerminal)
             Symbol(GameSession.Terminal, "≡", Cyan);

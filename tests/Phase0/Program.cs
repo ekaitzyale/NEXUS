@@ -23,22 +23,30 @@ internal static class Program
         Application.SetCompatibleTextRenderingDefault(false);
         Trace.Listeners.Add(new TextWriterTraceListener(Console.Out));
         Trace.AutoFlush = true;
-        AudioChecks.Run();
+        bool silent = args.Contains("--silent");
+        AudioChecks.Run(silent);
+        if (silent) Console.WriteLine("Entorno sin archivos MP3 comprobado.");
         if (args.Contains("--audio-real")) AudioChecks.CheckPlayback();
         CheckCombat();
         CheckExplorationKits();
         CheckPaLimit();
+        CheckTutorialCharges();
         CheckRoomDistribution();
         CheckNarrative();
         CheckTestConnectionGuard();
         RequireInvalidSave(() => Task.FromResult(SaveRepository.ReadSession("{"))).GetAwaiter().GetResult();
-        for (int i = 0; i < 20; i++)
+        var layouts = new HashSet<string>();
+        foreach (int room in new[] { 3, 6, 10, 14 })
         {
-            using var puzzle = new CircuitPuzzle();
+            using var puzzle = new CircuitPuzzle(room);
+            using var reopened = new CircuitPuzzle(room);
+            string signature = string.Concat(CircuitPuzzle.InitialLayout(room).Cast<int>().Select(mask => mask.ToString("X")));
+            Require(layouts.Add(signature) && !puzzle.Solved && !reopened.Solved, "Tablero fijo, distinto e inicialmente abierto");
             Solve(puzzle);
+            Solve(reopened);
         }
 
-        Console.WriteLine("OK: combate, límite de 10 PA, distribución de salas, narrativa y 20 circuitos generados.");
+        Console.WriteLine("OK: combate, 10 PA, una carga en el tutorial, narrativa y cuatro circuitos fijos.");
         if (!string.IsNullOrWhiteSpace(connection))
         {
             Task.Run(() => CheckSave(connection)).GetAwaiter().GetResult();
@@ -173,19 +181,49 @@ internal static class Program
             "Un robot común fuera del paso principal y un GUARDIÁN-01 con atributos oficiales");
     }
 
+    private static void CheckTutorialCharges()
+    {
+        var session = new GameSession { Id = Guid.NewGuid(), Name = "Entrenamiento" };
+        var enemy = new RoomEnemy("security-02", GameSession.Device);
+        var turn = new CombatTurn(session.Hp, session.Kits, session.Charges, tutorialChargeLimit: true);
+        Require(turn.Charges == 6 && turn.SelectableCharges == 1 && !turn.AllocateCharges(2), "Solo una carga disponible en entrenamiento");
+        turn.Choose(CombatAction.Defend);
+        turn.Choose(CombatAction.Reserve);
+        Require(turn.PlannedNextPa == 4, "Previsión al reservar");
+        turn.Undo();
+        Require(turn.PlannedNextPa == 3 && turn.TotalPa == 3, "Previsión después de deshacer");
+        Require(turn.AllocateCharges(1) && turn.Charges == 5 && turn.TotalPa == 4 && !turn.AllocateCharges(1),
+            "Una confirmación y protección contra doble consumo");
+        turn = CombatTurn.Restore(turn.Capture(enemy.Id), enemy, tutorialChargeLimit: true);
+        Require(turn.SelectableCharges == 0 && turn.TotalPa == 4 && !turn.NeedsTutorialCharge, "Restricción al restaurar el turno");
+        while (turn.RemainingPa > 0) turn.Choose(CombatAction.Defend);
+        turn.Resolve(new Random(0));
+        turn.Next();
+        Require(turn.SelectableCharges == 0 && !turn.NeedsTutorialCharge, "La carga se exige una vez por encuentro");
+        var legacy = new CombatTurn(70, 1, 2, tutorialChargeLimit: true);
+        Require(legacy.SelectableCharges == 0 && !legacy.NeedsTutorialCharge && legacy.Charges == 2, "Saldo histórico preservado");
+        var campaign = new CombatTurn(70, 1, 5);
+        Require(campaign.AllocateCharges(3) && campaign.Charges == 2 && campaign.TotalPa == 6, "Elección libre desde Fase 1");
+    }
+
     private static void Solve(CircuitPuzzle puzzle)
     {
         var tiles = (Button[,])typeof(CircuitPuzzle).GetField("tiles", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(puzzle)!;
-        (int Row, int Column, string Symbol)[] route =
-        [
-            (2, 0, "─"), (2, 1, "┘"), (1, 1, "┌"), (1, 2, "─"), (1, 3, "┐"), (2, 3, "└"), (2, 4, "─")
-        ];
+        (int Row, int Column, int Turns)[] route = puzzle.Room switch
+        {
+            3 => [(2, 0, 1), (2, 3, 1)],
+            6 => [(2, 0, 1), (3, 1, 1), (3, 2, 1), (3, 3, 2)],
+            10 => [(2, 0, 3), (1, 0, 1), (1, 1, 3), (2, 1, 1), (2, 4, 1)],
+            14 => [(2, 0, 2), (1, 0, 1), (0, 0, 2), (0, 1, 3), (1, 3, 3), (2, 3, 2)],
+            _ => throw new InvalidOperationException()
+        };
+        Require(!puzzle.Solved, $"Sala {puzzle.Room}: configuración inicial sin resolver");
         var onClick = typeof(Control).GetMethod("OnClick", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        foreach (var (row, column, target) in route)
+        foreach (var (row, column, turns) in route)
         {
             if (puzzle.Solved) break;
             var tile = tiles[row, column];
-            for (int rotation = 0; rotation < 4 && !puzzle.Solved && tile.Text != target; rotation++)
+            for (int rotation = 0; rotation < turns && !puzzle.Solved; rotation++)
                 onClick.Invoke(tile, [EventArgs.Empty]);
         }
 
@@ -367,6 +405,7 @@ internal static class Program
                 try
                 {
                     var progress = ControlsOf<ProgressBar>(form).Single();
+                    Require(HasText(form, "NEXUS : PROTOCOLO IRIS"), "Nombre oficial en la carga");
                     WaitFor(() => progress.Value > 0, "La carga inicial actualiza la interfaz");
                     WaitFor(() => FindButton(form, "NUEVA PARTIDA") != null, "Menú principal");
                     Require(startup.Elapsed >= TimeSpan.FromSeconds(5), "Carga inicial de al menos cinco segundos");
@@ -386,7 +425,9 @@ internal static class Program
         try
         {
             WaitFor(() => FindButton(form, "NUEVA PARTIDA") != null, "Menú principal");
-            CheckCloseMessage("Se cerrará NEXUS.", () => Click(form, "SALIR"));
+            Require(form.Text == "NEXUS : PROTOCOLO IRIS" && HasText(form, "NEXUS : PROTOCOLO IRIS"),
+                "Nombre oficial en la ventana y el menú");
+            CheckCloseMessage("Se cerrará NEXUS : PROTOCOLO IRIS.", () => Click(form, "SALIR"));
             Click(form, "NUEVA PARTIDA");
             ControlsOf<TextBox>(form).Single().Text = name;
             Capture(form, "identificacion");
@@ -394,6 +435,12 @@ internal static class Program
             WaitFor(() => FindButton(form, "INICIAR") != null, "Selección de fase");
             Require(ControlsOf<Button>(form).Count(button => button.Text == "FASE BLOQUEADA" && !button.Enabled) == 3, "Fases bloqueadas");
             WithModal(form, "JARVIS", dialog => Click(dialog, "CONTINUAR"), () => Click(form, "INICIAR"));
+            Require(HasText(form, "Pendiente: botiquín") && HasText(form, "Salida bloqueada"), "Objetivo y puerta al iniciar");
+            WithModal(form, "JARVIS · AYUDA TÁCTICA", dialog =>
+            {
+                Require(ControlsOf<TextBox>(dialog).Single().Text.Contains("PUNTOS DE ACCIÓN"), "Ayuda consultable sin voz");
+                Click(dialog, "CERRAR");
+            }, () => Key(form, Keys.F1));
             WaitFor(() => FindButton(form, "PAUSA") != null, "Sala 01");
             WithModal(form, "INVENTARIO", dialog =>
             {
@@ -413,6 +460,7 @@ internal static class Program
             Key(form, Keys.Right);
             Key(form, Keys.E);
             Click(form, "PAUSA");
+            Require(HasText(form, "NEXUS : PROTOCOLO IRIS"), "Nombre oficial en la pausa");
             Require(IsExposed(FindButton(form, "GUARDAR PARTIDA")!), "Guardado visible en pausa");
             Capture(form, "pausa");
             var saved = Task.Run(repository.ListAsync).GetAwaiter().GetResult().Single(save => save.Name == name);
@@ -433,7 +481,7 @@ internal static class Program
             }).GetAwaiter().GetResult();
             Click(form, "GUARDAR PARTIDA");
             WaitFor(() => HasText(form, "PARTIDA GUARDADA"), "Guardado manual");
-            CheckCloseMessage("Se cerrará NEXUS.", form.Close);
+            CheckCloseMessage("Se cerrará NEXUS : PROTOCOLO IRIS.", form.Close);
             ExitWithoutWarning(form);
             Click(form, "CONTINUAR");
             WaitFor(() => ControlsOf<ListBox>(form).Any(), "Listado de partidas");
@@ -463,7 +511,26 @@ internal static class Program
             Key(form, Keys.E);
             Require(FindButton(form, "ENFRENTAR") != null, "E no inicia el combate");
             Click(form, "ENFRENTAR");
+            Size standardSize = form.Size;
+            foreach (var size in new[] { form.MinimumSize, new Size(1280, 720), new Size(1366, 768),
+                new Size(1600, 900), new Size(1920, 1080) })
+            {
+                form.Size = size;
+                Application.DoEvents();
+                foreach (string button in new[] { "ATACAR", "USAR KIT", "FINALIZAR TURNO", "INVENTARIO", "PAUSA", "AYUDA (F1)" })
+                    Require(IsExposed(FindButton(form, button)!), $"{button} visible a {form.Width}×{form.Height}");
+                Console.WriteLine($"Combate restaurado: {form.Width}×{form.Height}, DPI {form.DeviceDpi}.");
+                Capture(form, $"combate-inicio-{form.Width}x{form.Height}");
+            }
+            form.WindowState = FormWindowState.Maximized;
+            Application.DoEvents();
+            Require(IsExposed(FindButton(form, "FINALIZAR TURNO")!), "Finalizar visible con la ventana maximizada");
+            Console.WriteLine($"Combate maximizado: {form.Width}×{form.Height}, DPI {form.DeviceDpi}.");
+            Capture(form, "combate-maximizado");
+            form.WindowState = FormWindowState.Normal;
+            form.Size = standardSize;
             Click(form, "ATACAR");
+            Capture(form, "combate-primera-accion");
             WithModal(form, "INVENTARIO", dialog =>
             {
                 Require(ControlsOf<ListBox>(dialog).Single().Items.Count == 2 && FindButton(dialog, "USAR") == null,
@@ -477,14 +544,36 @@ internal static class Program
             WithModal(form, "HABILIDAD JARVIS", dialog =>
             {
                 Require(HasText(dialog, "MÁXIMO 10 PA POR TURNO"), "El selector muestra el límite");
+                Require(FindButton(dialog, "CONFIRMAR")?.Enabled == false, "Selección inicial cero");
                 Click(dialog, "+");
+                Capture(dialog, "combate-jarvis-carga-provisional");
+                Require(FindButton(dialog, "+")?.Enabled == false, "El tutorial impide seleccionar dos cargas");
+                Click(dialog, "−");
+                Require(FindButton(dialog, "CONFIRMAR")?.Enabled == false, "Volver a cero desactiva Confirmar");
                 Click(dialog, "CANCELAR");
             }, () => Click(form, "HABILIDAD JARVIS (6)"));
+            Require(FindButton(form, "HABILIDAD JARVIS (6)")?.Enabled == true
+                && HasText(form, "PA TOTALES 3"), "Cancelar conserva el turno y las cargas");
             WithModal(form, "HABILIDAD JARVIS", dialog =>
             {
                 Click(dialog, "+");
                 Click(dialog, "CONFIRMAR");
             }, () => Click(form, "HABILIDAD JARVIS (6)"));
+            Require(FindButton(form, "HABILIDAD JARVIS (5)")?.Enabled == false
+                && HasText(form, "PA TOTALES 4"), "Confirmar añade un PA y bloquea una segunda carga");
+            Capture(form, "combate-carga-confirmada");
+            Click(form, "PAUSA");
+            Click(form, "GUARDAR PARTIDA");
+            WaitFor(() => HasText(form, "PARTIDA GUARDADA"), "Guardar tutorial después de consumir la carga");
+            ExitWithoutWarning(form);
+            Click(form, "CONTINUAR");
+            WaitFor(() => ControlsOf<ListBox>(form).Any(), "Listado para restaurar el tutorial");
+            var combatSaves = ControlsOf<ListBox>(form).Single();
+            combatSaves.SelectedItem = combatSaves.Items.Cast<SavedGame>().Single(save => save.Name == name);
+            Click(form, "CARGAR");
+            WaitFor(() => HasText(form, "PA TOTALES 4"), "Continuar el turno del tutorial");
+            Require(FindButton(form, "HABILIDAD JARVIS (5)")?.Enabled == false
+                && HasText(form, "ASIGNADOS 3/4"), "SQL conserva la carga única y las acciones");
             Click(form, "ATACAR");
             Capture(form, "combate");
             Click(form, "FINALIZAR TURNO");
@@ -687,7 +776,9 @@ internal static class Program
             Key(form, Keys.Down);
             Key(form, Keys.Right);
             WalkAroundDevice();
-            WithModal(form, "ACCESO BLOQUEADO", dialog => Click(dialog, "CERRAR"), () => Key(form, Keys.E));
+            Key(form, Keys.E);
+            Require(HasText(form, "Salida bloqueada · Completa los requisitos")
+                && HasText(form, "Pendiente: Generador A"), "La salida explica el requisito del Generador A");
             Key(form, Keys.Down);
             Key(form, Keys.Left, 2);
             Key(form, Keys.Down);
@@ -746,11 +837,12 @@ internal static class Program
                 "Cargar conserva PA y defensa en cola");
             for (int action = 0; action < 2; action++) Click(form, "DEFENDER");
             Click(form, "FINALIZAR TURNO");
-            Require(HasText(form, "Bloqueos: Cadete 3"), "Defensa contra ataques del guardián");
-            SaveAndResume("Bloqueos: Cadete 3");
+            Require(HasText(form, "Defensas efectivas: 3"), "Defensa contra ataques del guardián");
+            SaveAndResume("Defensas efectivas: 3");
             Require(HasText(form, "Cadete 50/100 HP"), "Cargar conserva el resultado ya resuelto");
             Click(form, "CONTINUAR");
             random.Roll = 90;
+            Capture(form, "combate-segundo-turno-con-kit");
             for (int turn = 0; turn < 3; turn++)
             {
                 if (turn == 0) Click(form, "USAR KIT");

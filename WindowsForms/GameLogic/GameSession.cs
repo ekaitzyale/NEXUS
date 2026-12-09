@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 namespace WindowsForms;
 
 internal sealed record PhaseResources(int Hp, int Kits, int Charges);
+internal sealed record RoomTask(Point Position, string Name, string Action, bool OnTile = false);
 internal sealed record RoomEnemy(string Id, Point Position, int MaxHp = 40, int Damage = 10)
 {
     public string Name => Id == "guardian-01" ? "GUARDIÁN-01" : "ROBOT DE SEGURIDAD";
@@ -125,6 +126,27 @@ internal sealed class GameSession
         _ => false
     };
 
+    public IEnumerable<RoomTask> PendingTasks()
+    {
+        if (HasKit && !KitCollected && Room is 1 or 5 or 9 or 12)
+            yield return new(Kit, "botiquín", "Recoger botiquín", OnTile: true);
+        if (Room is 2 or 4 or 6 or 8 or 11 or 17)
+            foreach (var enemy in ActiveEnemies())
+                yield return new(enemy.Position, enemy.Name, "Enfrentar");
+        if (HasCircuit && !CircuitRestored)
+            yield return new(CircuitPosition, "panel de energía", "Abrir circuito");
+        if (Room == 7 && !ChipCollected)
+            yield return new(Chip, "chip de información", "Recoger chip", OnTile: true);
+        if (Room == 13 && !InvestigationComplete)
+            yield return new(Device, "equipo de investigación", "Investigar");
+        if (HasGenerator && !GeneratorDisabled)
+            yield return new(Generator, Room == 15 ? "Generador A" : "Generador B", "Desactivar generador");
+        if (Room == 18 && !MissionComplete)
+            yield return new(Device, "NÚCLEO ZERO", "Interactuar con el núcleo");
+    }
+
+    public RoomTask? NextTask => PendingTasks().OrderBy(task => DistanceTo(task.Position)).FirstOrDefault();
+
     private RoomProgress CurrentProgress()
     {
         if (!Rooms.TryGetValue(Room, out var progress))
@@ -215,7 +237,7 @@ internal sealed class GameSession
         Hp = combat.Hp;
         Kits = combat.Kits;
         Charges = combat.Charges;
-        if (RequiresTutorialCharge && combat.UsedCharge) Flags.Add("tutorial-charge");
+        if (RequiresTutorialCharge && (combat.UsedCharge || combat.Charges < InitialCharges)) Flags.Add("tutorial-charge");
         if (Hp > 0 && combat.EnemyHp == 0)
         {
             CurrentProgress().Objectives.Add("encounter");

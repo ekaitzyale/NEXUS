@@ -83,7 +83,9 @@ public sealed partial class IrisGameForm
         var use = Button("USAR", width: 175);
         use.Click += (_, _) =>
         {
+            int hpBefore = Session.Hp;
             if (board is null || combat is not null || !Session.UseExplorationKit()) return;
+            explorationFeedback = $"Botiquín usado · +{Session.Hp - hpBefore} HP · Restan {Session.Kits}.";
             UpdateExploration();
             entries.Items[0] = InventoryEntries().First();
             UpdateDetails();
@@ -106,6 +108,14 @@ public sealed partial class IrisGameForm
             read.Visible = selected.Document is not null;
             use.Visible = selected.IsKit && board is not null && combat is null;
             use.Enabled = use.Visible && Session.CanUseExplorationKit;
+            if (selected.IsKit)
+            {
+                string hint = combat is not null ? "Solo consulta. Programa USAR KIT por 1 PA; cura al resolver el turno."
+                    : Session.Kits == 0 ? "No tienes botiquines."
+                    : Session.Hp == GameSession.MaxHp ? "Salud completa."
+                    : $"USAR recuperará {Math.Min(CombatTurn.KitHealing, GameSession.MaxHp - Session.Hp)} HP sin gastar PA.";
+                description.AppendText($"{Environment.NewLine}{Environment.NewLine}{hint}");
+            }
         }
         entries.DoubleClick += (_, _) => read.PerformClick();
         entries.SelectedIndex = 0;

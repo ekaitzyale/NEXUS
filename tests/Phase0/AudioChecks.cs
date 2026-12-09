@@ -5,9 +5,15 @@ using WindowsForms;
 
 internal static class AudioChecks
 {
-    public static void Run()
+    public static void Run(bool silent)
     {
-        CheckAssets();
+        if (silent)
+        {
+            string audioDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Audio");
+            if (Directory.Exists(audioDirectory) && Directory.EnumerateFiles(audioDirectory, "*.mp3", SearchOption.AllDirectories).Any())
+                throw new InvalidOperationException("La ejecución silenciosa requiere una salida sin MP3.");
+        }
+        else CheckAssets();
         CheckPreferences();
         var clips = new List<(string Name, TestClip Clip, bool Loop)>();
         int missingAttempts = 0;

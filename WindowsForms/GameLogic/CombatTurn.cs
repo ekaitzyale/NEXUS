@@ -33,7 +33,7 @@ internal sealed record CombatCheckpoint(string EnemyId, int Hp, int Kits, int Ch
             return Hp == session.Hp && Kits == session.Kits && EnemyHp > 0
                 && (Number != 1 || EnemyHp == enemy.MaxHp);
 
-        if (RemainingPa != 0 || (session.RequiresTutorialCharge && !UsedCharge)
+        if (RemainingPa != 0 || (session.RequiresTutorialCharge && !UsedCharge && Charges == GameSession.InitialCharges)
             || result.Player is null || !result.Player.SequenceEqual(Actions)
             || result.Enemy is null || result.Enemy.Count != EnemyPa
             || !result.Enemy.All(action => Enum.IsDefined(action) && action != CombatAction.UseKit))
@@ -57,7 +57,8 @@ internal sealed record CombatCheckpoint(string EnemyId, int Hp, int Kits, int Ch
     }
 }
 
-internal sealed class CombatTurn(int hp, int kits, int charges, int enemyMaxHp = 40, int enemyDamage = 10)
+internal sealed class CombatTurn(int hp, int kits, int charges, int enemyMaxHp = 40, int enemyDamage = 10,
+    bool tutorialChargeLimit = false)
 {
     public const int BasePa = 3;
     public const int MaxPa = 10;
@@ -82,9 +83,10 @@ internal sealed class CombatTurn(int hp, int kits, int charges, int enemyMaxHp =
     public CombatCheckpoint Capture(string enemyId) =>
         new(enemyId, Hp, Kits, Charges, EnemyHp, RemainingPa, enemyPa, Number, UsedCharge, actions.ToArray(), result);
 
-    public static CombatTurn Restore(CombatCheckpoint checkpoint, RoomEnemy enemy)
+    public static CombatTurn Restore(CombatCheckpoint checkpoint, RoomEnemy enemy, bool tutorialChargeLimit = false)
     {
-        var turn = new CombatTurn(checkpoint.Hp, checkpoint.Kits, checkpoint.Charges, enemy.MaxHp, enemy.Damage)
+        var turn = new CombatTurn(checkpoint.Hp, checkpoint.Kits, checkpoint.Charges, enemy.MaxHp, enemy.Damage,
+            tutorialChargeLimit)
         {
             EnemyHp = checkpoint.EnemyHp,
             RemainingPa = checkpoint.RemainingPa,
@@ -96,7 +98,15 @@ internal sealed class CombatTurn(int hp, int kits, int charges, int enemyMaxHp =
         turn.actions.AddRange(checkpoint.Actions);
         return turn;
     }
-    public int SelectableCharges => result is null ? Math.Min(Charges, MaxPa - RemainingPa - actions.Count) : 0;
+    public int TotalPa => RemainingPa + actions.Count;
+    public int PlannedReserves => actions.Count(action => action == CombatAction.Reserve);
+    public int PlannedNextPa => Math.Min(MaxPa, BasePa + PlannedReserves);
+    public int PlannedHealing => Math.Min(GameSession.MaxHp - Hp, actions.Count(action => action == CombatAction.UseKit) * KitHealing);
+    public int SelectableCharges => result is not null ? 0 :
+        Math.Min(tutorialChargeLimit ? (UsedCharge || Charges < GameSession.InitialCharges ? 0 : 1) : Charges,
+            MaxPa - TotalPa);
+    public bool NeedsTutorialCharge => tutorialChargeLimit && !UsedCharge && Charges == GameSession.InitialCharges;
+    public bool CanResolve => result is null && RemainingPa == 0 && !NeedsTutorialCharge;
     public bool CanUseKit
     {
         get
@@ -132,12 +142,11 @@ internal sealed class CombatTurn(int hp, int kits, int charges, int enemyMaxHp =
 
     public TurnResult Resolve(Random random)
     {
-        if (result is not null || RemainingPa != 0) throw new InvalidOperationException();
+        if (!CanResolve) throw new InvalidOperationException();
         int attacks = actions.Count(a => a == CombatAction.Attack);
         int defenses = actions.Count(a => a == CombatAction.Defend);
-        int reserved = actions.Count(a => a == CombatAction.Reserve);
         int usedKits = actions.Count(a => a == CombatAction.UseKit);
-        int healing = Math.Min(GameSession.MaxHp - Hp, usedKits * KitHealing);
+        int healing = PlannedHealing;
         Hp += healing;
         Kits -= usedKits;
 
@@ -166,7 +175,7 @@ internal sealed class CombatTurn(int hp, int kits, int charges, int enemyMaxHp =
         Hp -= received;
 
         result = new TurnResult(actions.ToArray(), enemyActions.AsReadOnly(), dealt, received, healing,
-            playerBlocks, enemyBlocks, Math.Min(MaxPa, BasePa + reserved), BasePa + enemyActions.Count(a => a == CombatAction.Reserve));
+            playerBlocks, enemyBlocks, PlannedNextPa, BasePa + enemyActions.Count(a => a == CombatAction.Reserve));
         return result;
     }
 

@@ -5,6 +5,7 @@ namespace WindowsForms;
 
 public sealed partial class IrisGameForm : Form
 {
+    private const string OfficialName = "NEXUS : PROTOCOLO IRIS";
     private static readonly Color Background = Color.FromArgb(6, 15, 28);
     private static readonly Color Surface = Color.FromArgb(13, 34, 51);
     private static readonly Color Cyan = Color.FromArgb(88, 224, 249);
@@ -37,7 +38,7 @@ public sealed partial class IrisGameForm : Form
     internal IrisGameForm(Random combatRandom)
     {
         this.combatRandom = combatRandom;
-        Text = "NEXUS — PROTOCOLO IRIS";
+        Text = OfficialName;
         MinimumSize = new Size(940, 660);
         ClientSize = new Size(1180, 760);
         StartPosition = FormStartPosition.CenterScreen;
@@ -54,7 +55,7 @@ public sealed partial class IrisGameForm : Form
             e.Cancel = busy || !AskToExit();
         };
         Shown += (_, _) => audio.PlayEffect("startup");
-        Loading("PROTOCOLO IRIS", "INICIALIZANDO SISTEMAS", () =>
+        Loading(OfficialName, "INICIALIZANDO SISTEMAS", () =>
         {
             MainMenu();
             audio.QueueVoice(catalog.Line(-1, 0, "primer_inicio_tras_carga_100").Id);
@@ -64,6 +65,11 @@ public sealed partial class IrisGameForm : Form
     protected override bool ProcessCmdKey(ref Message message, Keys key)
     {
         bool repeated = (message.LParam.ToInt64() & (1L << 30)) != 0;
+        if (!busy && inventoryAvailable && key == Keys.F1)
+        {
+            if (!repeated) GameplayHelp();
+            return true;
+        }
         if (!busy && inventoryAvailable && key == Keys.I)
         {
             if (!repeated) OpenInventory();
@@ -209,7 +215,7 @@ public sealed partial class IrisGameForm : Form
         savedSession = null;
         combat = null;
         combatEnemy = null;
-        var page = Page("N E X U S", "PROTOCOLO IRIS   /   2187");
+        var page = Page(OfficialName, "2187");
         var split = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2 };
         split.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 320));
         split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -317,7 +323,7 @@ public sealed partial class IrisGameForm : Form
         {
             var enemy = Session.AdjacentEnemy() ?? throw new InvalidOperationException();
             combatEnemy = enemy;
-            combat = CombatTurn.Restore(checkpoint, enemy);
+            combat = CombatTurn.Restore(checkpoint, enemy, Session.RequiresTutorialCharge);
             ContinueFromPause();
         }
         else if (Session.MissionComplete) MissionCompleteScreen();
@@ -409,7 +415,7 @@ public sealed partial class IrisGameForm : Form
         var labels = catalog.Labels("CONFIRMAR_SALIDA");
         string message = HasUnsavedProgress()
             ? "Se perderá el progreso no guardado."
-            : "Se cerrará NEXUS.";
+            : $"Se cerrará {OfficialName}.";
         return Confirm(labels[0], message, labels[2]);
     }
 
@@ -434,7 +440,7 @@ public sealed partial class IrisGameForm : Form
     private void Pause()
     {
         var labels = catalog.Labels("PAUSA");
-        var page = Page(labels[0], $"FASE {Session.Phase}  /  SALA {Session.Room:00}  /  {Session.Name}");
+        var page = Page(labels[0], $"{OfficialName}   /   FASE {Session.Phase}   /   SALA {Session.Room:00}   /   {Session.Name}");
         var bar = Bar(page);
         var status = Caption("", 11, Cyan);
         status.Width = 250;
@@ -524,7 +530,7 @@ public sealed partial class IrisGameForm : Form
     {
         audio.SetMusic(MusicContext.Ending);
         var labels = catalog.Labels("FINAL_JUEGO");
-        var page = Page(labels[0], labels[1], Color.Orange);
+        var page = Page(labels[0], $"{OfficialName}   /   {labels[1]}", Color.Orange);
         var art = Portrait();
         art.Dock = DockStyle.Fill;
         art.Paint += PaintHolographicFrame;

@@ -13,8 +13,13 @@ public sealed class CircuitPuzzle : Form
     private readonly Label feedback = new();
     public bool Solved { get; private set; }
 
-    public CircuitPuzzle()
+    internal int Room { get; }
+
+    public CircuitPuzzle() : this(3) { }
+
+    internal CircuitPuzzle(int room)
     {
+        Room = room;
         Text = "NEXUS · PANEL DE ENERGÍA";
         ClientSize = new Size(610, 720);
         MinimumSize = new Size(610, 720);
@@ -50,24 +55,16 @@ public sealed class CircuitPuzzle : Form
         var exitArrow = new Label { Text = "➜", ForeColor = Color.Orange, TextAlign = ContentAlignment.MiddleCenter,
             Font = new Font("Segoe UI", 22, FontStyle.Bold) };
         exitArrow.SetBounds(542, 365, 46, 40); Controls.Add(exitArrow);
-        var tip = new Label { Text = "Conecta la casilla central izquierda con la central derecha.\nLas piezas conectadas a la energía se iluminan.",
+        var tip = new Label { Text = room == 3
+                ? "Empieza en la flecha de ENTRADA. Alinea dos extremos vecinos.\nSigue las piezas iluminadas hasta la flecha de SALIDA."
+                : "Sigue las piezas iluminadas. Si un ramal termina sin salida,\nrevisa las conexiones desde el otro extremo.",
             ForeColor = Color.LightSteelBlue, TextAlign = ContentAlignment.MiddleCenter };
         tip.SetBounds(40, 600, 530, 60); Controls.Add(tip);
-        // Guaranteed solvable route; the rest are decoy connections.
-        var solution = new int[5, 5];
-        solution[2, 0] = West | East;
-        solution[2, 1] = West | North;
-        solution[1, 1] = South | East;
-        solution[1, 2] = West | East;
-        solution[1, 3] = West | South;
-        solution[2, 3] = North | East;
-        solution[2, 4] = West | East;
+        var initial = InitialLayout(room);
         for (int row = 0; row < 5; row++)
         for (int col = 0; col < 5; col++)
         {
-            int value = solution[row, col] != 0 ? solution[row, col] : (row + col) % 3 == 0 ? North | East | South : North | South;
-            for (int i = 0, turns = Random.Shared.Next(1, 4); i < turns; i++) value = Rotate(value);
-            pieces[row, col] = value;
+            pieces[row, col] = initial[row, col];
             int r = row, c = col;
             var button = new Button { Dock = DockStyle.Fill, FlatStyle = FlatStyle.Flat,
                 Margin = new Padding(2), BackColor = Color.FromArgb(18, 39, 60),
@@ -83,6 +80,24 @@ public sealed class CircuitPuzzle : Form
         feedback.SetBounds(55, 666, 500, 35);
         Controls.Add(feedback);
         DrawTiles();
+    }
+
+    internal static int[,] InitialLayout(int room)
+    {
+        // Rows encode the four connector bits N/E/S/W as hexadecimal digits.
+        string[] rows = room switch
+        {
+            3  => ["55A55", "A555A", "5AA5A", "A555A", "55A55"],
+            6  => ["9BE3E", "5C56B", "5CE6A", "696CE", "E9BA9"],
+            10 => ["5ACCE", "39EED", "3DEB5", "675AD", "DCDEB"],
+            14 => ["D977E", "ABE97", "6DFCA", "A7E65", "ADED3"],
+            _ => throw new ArgumentOutOfRangeException(nameof(room))
+        };
+        var layout = new int[5, 5];
+        for (int row = 0; row < 5; row++)
+        for (int col = 0; col < 5; col++)
+            layout[row, col] = Convert.ToInt32(rows[row][col].ToString(), 16);
+        return layout;
     }
 
     private static int Rotate(int value) => ((value << 1) & 15) | ((value >> 3) & 1);
