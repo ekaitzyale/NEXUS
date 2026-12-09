@@ -1,6 +1,6 @@
 # Instalador de NEXUS : PROTOCOLO IRIS
 
-El instalador de escritorio es `NEXUS-Setup-win-x64.exe`. Requiere Windows x64 compatible con .NET 10 y se ejecuta con la cuenta que jugará. El juego y el instalador incluyen sus entornos .NET. Solo la descarga de SQL Server Express LocalDB en una primera instalación puede requerir Internet y permiso de administrador.
+Descarga [NEXUS-Setup-v1.0.0-rc.3-win-x64.exe](https://github.com/ekaitzyale/NEXUS/releases/download/v1.0.0-rc.3/NEXUS-Setup-v1.0.0-rc.3-win-x64.exe). Requiere Windows x64 compatible con .NET 10 y se ejecuta con la cuenta que jugará. El juego y el instalador incluyen sus entornos .NET. Solo la descarga de SQL Server Express LocalDB en una primera instalación puede requerir Internet y permiso de administrador.
 
 ## Instalar y jugar
 
@@ -23,4 +23,4 @@ Desde la raíz del repositorio, con el SDK de .NET 10:
 
 El resultado queda en `artifacts/NEXUS-Setup-win-x64.exe`. El comando `NEXUS-Setup-win-x64.exe --verify-package` valida la carga integrada sin instalar el juego o contactar con SQL Server.
 
-La candidata disponible es [RC2](https://github.com/ekaitzyale/NEXUS/releases/tag/v1.0.0-rc.2). La preparación de RC3 aún no se distribuye. El paquete omite los MP3 mientras estén pendientes los permisos de redistribución. El ejecutable está sin firmar y las políticas de Windows de un equipo administrado pueden bloquearlo. Queda pendiente certificar la instalación en un equipo sin .NET 10, SQL Server ni LocalDB, incluyendo el permiso de administrador, el acceso directo y el guardado y carga de una partida de prueba.
+La candidata recomendada es [RC3](https://github.com/ekaitzyale/NEXUS/releases/tag/v1.0.0-rc.3). [RC2](https://github.com/ekaitzyale/NEXUS/releases/tag/v1.0.0-rc.2) sigue disponible. El paquete omite los MP3 mientras estén pendientes los permisos de redistribución. El ejecutable está sin firmar y las políticas de Windows de un equipo administrado pueden bloquearlo. Queda pendiente certificar la instalación en un equipo sin .NET 10, SQL Server ni LocalDB, incluyendo el permiso de administrador, el acceso directo y el guardado y carga de una partida de prueba.

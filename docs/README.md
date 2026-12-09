@@ -4,7 +4,7 @@ Este directorio sirve como índice de la documentación del proyecto. La organiz
 
 ## Guías
 - [Estructura y arquitectura](ARQUITECTURA.md): mapa del repositorio, componentes y dependencias.
-- [Juego y controles](../README.md#campaña-y-controles) · [Instalador](INSTALADOR.md) · [Audio de desarrollo](AUDIO.md) · [Preparación de RC3](../README.md#rc3-en-preparación).
+- [Juego y controles](../README.md#campaña-y-controles) · [Instalador](INSTALADOR.md) · [Audio de desarrollo](AUDIO.md) · [RC3](../README.md#rc3-recomendada).
 - [Repaso de programación y guía de examen](examen/GUIA_ESTUDIO.md): conceptos de C#, Windows Forms y SQL Server con referencias verificadas al código real.
 
 ## Material histórico y propuestas

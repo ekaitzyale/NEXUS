@@ -2,13 +2,13 @@
 
 Videojuego táctico de ciencia ficción para Windows y proyecto académico sin fines comerciales. En 2187, el Cadete sube a la nave IRIS tras treinta días sin comunicación. Con la asistencia de JARVIS, explora 18 salas, recupera los sistemas de la nave e investiga la desaparición de su tripulación.
 
-## RC3 en preparación
+## RC3 recomendada
 
-La próxima candidata reunirá la edición oficial silenciosa, el tutorial interactivo, los objetivos dinámicos, la interfaz de combate revisada y cuatro circuitos de dificultad progresiva. **RC3 aún no está publicada.** La descarga disponible sigue siendo la [pre-release RC2](https://github.com/ekaitzyale/NEXUS/releases/tag/v1.0.0-rc.2).
+La [pre-release RC3](https://github.com/ekaitzyale/NEXUS/releases/tag/v1.0.0-rc.3) es la edición oficial silenciosa. Incluye el tutorial interactivo, los objetivos dinámicos, la interfaz de combate revisada y cuatro circuitos de dificultad progresiva.
 
 ## Instalación en Windows x64
 
-1. Descarga [NEXUS-Setup-win-x64.exe de RC2](https://github.com/ekaitzyale/NEXUS/releases/download/v1.0.0-rc.2/NEXUS-Setup-win-x64.exe) y ejecútalo con la cuenta que usará el juego.
+1. Descarga [NEXUS-Setup-v1.0.0-rc.3-win-x64.exe](https://github.com/ekaitzyale/NEXUS/releases/download/v1.0.0-rc.3/NEXUS-Setup-v1.0.0-rc.3-win-x64.exe) y ejecútalo con la cuenta que usará el juego.
 2. Confirma la instalación. El instalador incluye .NET 10, busca una instancia SQL local y prepara `NexusIris` y la conexión. Si debe instalar SQL Server Express LocalDB, puede necesitar Internet, autorización de administrador y un reinicio.
 3. Abre **NEXUS - PROTOCOLO IRIS** desde el escritorio. Usa **CONTINUAR** para acceder a las partidas de la instancia seleccionada.
 
@@ -86,7 +86,7 @@ La suite crea y elimina sus propias partidas. Puedes eliminar la base temporal q
 
 ## Edición silenciosa y créditos
 
-La edición oficial local conserva la campaña y los diálogos escritos, funciona sin MP3 y muestra únicamente los ajustes disponibles. La rama local de respaldo conserva **5 pistas, 3 efectos y 38 voces**. Los dos últimos diálogos de JARVIS se mantienen exclusivamente en texto por decisión del proyecto.
+La edición oficial conserva la campaña y los diálogos escritos, funciona sin MP3 y muestra únicamente los ajustes disponibles. La rama local de respaldo conserva **5 pistas, 3 efectos y 38 voces**. Los dos últimos diálogos de JARVIS se mantienen exclusivamente en texto por decisión del proyecto.
 
 Los recursos sonoros tienen sus propias condiciones y la licencia del código fuente no los cubre automáticamente. La redistribución de los MP3 sigue pendiente de confirmación. Las voces se crearon con [ElevenLabs](https://elevenlabs.io/) y la música con [Eleven Music](https://elevenlabs.io/music). Consulta la [documentación de audio](docs/AUDIO.md) para conocer la separación prevista.
 
